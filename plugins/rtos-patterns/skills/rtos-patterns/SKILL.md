@@ -230,10 +230,18 @@ static QueueHandle_t s_adc_queue;
 
 typedef struct { uint16_t raw[8]; uint32_t ts_ms; } adc_sample_t;
 
+/* Call before vTaskStartScheduler(). If a task creates the queue, a task that runs
+   first uses a NULL handle. */
+void adc_queue_init(void)
+{
+    s_adc_queue = xQueueCreate(Q_DEPTH, sizeof(adc_sample_t));
+    configASSERT(s_adc_queue != NULL);
+}
+
 /* Producer: ADC sampling task at 100Hz */
 void adc_task(void *arg)
 {
-    s_adc_queue = xQueueCreate(Q_DEPTH, sizeof(adc_sample_t));
+    TickType_t last_wake = xTaskGetTickCount();
 
     for (;;) {
         adc_sample_t s;
@@ -244,7 +252,7 @@ void adc_task(void *arg)
         if (xQueueSend(s_adc_queue, &s, pdMS_TO_TICKS(5)) != pdTRUE) {
             metrics_increment(METRIC_ADC_QUEUE_OVERFLOW);
         }
-        vTaskDelayUntil(&s_last_wake, pdMS_TO_TICKS(10)); /* Precise 100Hz */
+        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(10)); /* Precise 100Hz */
     }
 }
 
