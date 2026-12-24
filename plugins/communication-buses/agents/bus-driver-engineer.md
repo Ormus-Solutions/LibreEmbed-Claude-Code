@@ -274,7 +274,11 @@ HAL_StatusTypeDef i2c_read_regs(I2C_HandleTypeDef *hi2c,
 Check the sensor/device datasheet for the timing diagram. Most MEMS sensors use Mode 0 or Mode 3.
 
 ```c
-/* STM32 LL: full-duplex SPI transfer (polling) */
+/* STM32 LL: full-duplex SPI transfer (polling).
+   Parts with an SPI FIFO (STM32G4, L4, F0, F3, F7) need this once, before
+   LL_SPI_Enable(). Without it RXNE waits for 16 bits and the second loop hangs:
+     LL_SPI_SetRxFIFOThreshold(spi, LL_SPI_RX_FIFO_TH_QUARTER);
+   Bound both loops with a timeout in production. */
 uint8_t spi_transfer_byte(SPI_TypeDef *spi, uint8_t tx)
 {
     while (!LL_SPI_IsActiveFlag_TXE(spi)) {}
