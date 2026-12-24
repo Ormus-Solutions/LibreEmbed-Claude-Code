@@ -23,6 +23,10 @@ Changes in this fork for STM32G4 and FreeRTOS work. Every upstream plugin is kep
 - `rtos-patterns`: queues, semaphores, and event groups are created before the scheduler starts, and interrupt stack is no longer counted in every task.
 - `memory-management`: no longer includes `heap_5.h`, which does not exist.
 - `debug-trace`: correct method for locating an imprecise bus fault.
+- `communication-buses`: bus-off recovery per controller (STM32 FDCAN needs a software restart), complete I2C bus recovery with pin switching and a result, register reads with a repeated start, and SPI mode advice.
+- `debug-trace`: the fault handler saves a record that survives a reset instead of only stopping; corrected causes for imprecise bus faults and divide by zero.
+- `rtos-patterns`: consistent queue size in the logger example; warning that HAL delays and timeouts stop between the first kernel call and the scheduler start.
+- `stm32g4`: FDCAN bus-off and clock source, and the NMI from half-written flash.
 
 ## [1.1.0] - 2026-09-30
 
