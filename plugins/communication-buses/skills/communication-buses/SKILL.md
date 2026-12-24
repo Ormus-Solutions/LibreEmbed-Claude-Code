@@ -355,10 +355,17 @@ void spi_dma_init(void)
 
 bool spi_transfer(const uint8_t *tx, uint8_t *rx, uint16_t len)
 {
+    (void)xSemaphoreTake(s_spi_done, 0);   /* Drop a stale signal from an earlier timeout */
+
     spi_cs_assert();
-    HAL_SPI_TransmitReceive_DMA(&hspi1, (uint8_t *)tx, rx, len);
-    /* Block task until DMA complete (max 10ms) */
-    bool ok = xSemaphoreTake(s_spi_done, pdMS_TO_TICKS(10)) == pdTRUE;
+    bool ok = HAL_SPI_TransmitReceive_DMA(&hspi1, (uint8_t *)tx, rx, len) == HAL_OK;
+    if (ok) {
+        /* Block task until DMA complete (max 10ms) */
+        ok = xSemaphoreTake(s_spi_done, pdMS_TO_TICKS(10)) == pdTRUE;
+        if (!ok) {
+            (void)HAL_SPI_Abort(&hspi1);   /* Stop the DMA before rx goes out of scope */
+        }
+    }
     spi_cs_deassert();
     return ok;
 }
