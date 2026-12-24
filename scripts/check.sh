@@ -15,6 +15,9 @@ SCRATCH="$(mktemp -d)"
 trap 'rm -rf "$SCRATCH"' EXIT
 step() { printf '\n== %s\n' "$*"; }
 
+step "Safety hook: the decision table passes"
+python3 plugins/libre-embed-hooks/tests/test_pre_tool_use.py
+
 step "Claude Code: the marketplace manifest validates"
 claude plugin validate .
 
