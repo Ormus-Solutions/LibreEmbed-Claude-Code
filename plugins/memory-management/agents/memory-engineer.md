@@ -42,7 +42,9 @@ FreeRTOS provides five heap implementations in `heap_N.c`. Select one per projec
 **heap_5 with CCM + SRAM** (STM32F4):
 ```c
 /* In main.c, before scheduler starts */
-#include "heap_5.h"
+/* HeapRegion_t comes with FreeRTOS.h; there is no heap_5.h.
+   Regions must be listed from the lowest address to the highest. */
+#include "FreeRTOS.h"
 
 static uint8_t s_heap_sram[20480] __attribute__((section(".sram_heap")));
 static uint8_t s_heap_ccm[32768]  __attribute__((section(".ccm_heap")));
