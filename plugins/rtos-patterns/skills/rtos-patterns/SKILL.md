@@ -231,7 +231,7 @@ static QueueHandle_t s_adc_queue;
 typedef struct { uint16_t raw[8]; uint32_t ts_ms; } adc_sample_t;
 
 /* Call before vTaskStartScheduler(). If a task creates the queue, a task that runs
-   first uses a NULL handle. */
+   first uses a NULL handle. Finish HAL calls that can wait before this; see Anti-patterns. */
 void adc_queue_init(void)
 {
     s_adc_queue = xQueueCreate(Q_DEPTH, sizeof(adc_sample_t));
@@ -373,6 +373,7 @@ For deadline-based: assign priority by earliest deadline (EDF), but RM is simple
 - **Calling `vTaskDelay` from ISR**: `vTaskDelay` is a task API. ISRs must use `FromISR` variants only.
 - **Using binary semaphore as mutex**: no priority inheritance — causes priority inversion under concurrent access.
 - **Creating tasks inside an ISR**: `xTaskCreate` uses heap (may block). Create all tasks before starting the scheduler.
+- **Waiting on the tick between the first kernel call and the scheduler start**: on the Cortex-M3/M4/M7 ports, creating a task or queue enters a critical section, and the tick interrupt stays masked until `vTaskStartScheduler()`. If the HAL uses the same or another masked interrupt for its time base, `HAL_Delay()` never returns and HAL timeouts never expire, so a missing device hangs the boot. Initialise such peripherals before the first kernel object, or inside a task.
 - **Blocking forever in idle task hook**: the idle hook must return. Use `__WFI()` for sleep, not a loop with conditions.
 
 ## References

@@ -135,7 +135,7 @@ Task graph (FreeRTOS):
     worst-case period: 1 ms
 
   [LoggerTask]   prio 3            stack 2048B
-    blocked on: SensorQueue (size 200 samples = 200 ms buffer)
+    blocked on: SensorQueue (size 100 samples = 100 ms buffer, 2x the 50 ms SD write stall)
     wake -> drain queue -> write to SD via SDIO DMA
     worst-case period: 50 ms (writes batched)
 

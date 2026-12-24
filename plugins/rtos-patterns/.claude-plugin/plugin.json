@@ -1,6 +1,6 @@
 {
   "name": "rtos-patterns",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "FreeRTOS and Zephyr firmware design: task graphs, IPC sizing, priority inversion, watchdogs, and stack sizing.",
   "author": {
     "name": "Diego Bodart",
