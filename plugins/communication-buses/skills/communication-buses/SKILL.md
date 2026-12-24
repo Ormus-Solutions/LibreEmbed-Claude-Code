@@ -370,15 +370,42 @@ Most reliable pattern for variable-length UART frames at high baud:
 
 ```c
 #define DMA_RX_BUF  256U
-static uint8_t  s_dma_rx[DMA_RX_BUF];
-static uint32_t s_rx_wr = 0U;  /* Written by IDLE ISR */
-static uint32_t s_rx_rd = 0U;  /* Read by application  */
+static uint8_t           s_dma_rx[DMA_RX_BUF];
+static volatile uint32_t s_rx_wr = 0U;          /* Written by the RX event callback (ISR) */
+static uint32_t          s_rx_rd = 0U;          /* Used by the reading task only */
+static volatile bool     s_rx_stopped = false;  /* Set by the error callback (ISR) */
+static volatile uint32_t s_rx_errors = 0U;
 
-void uart_dma_init(UART_HandleTypeDef *hu)
+/* Call at start-up and again from the reading task after an error. The RX DMA
+   channel must be configured in circular mode. Leave the half-transfer interrupt
+   on: without it, a burst of exactly DMA_RX_BUF bytes looks like an empty buffer. */
+bool uart_rx_start(UART_HandleTypeDef *hu)
 {
-    /* Start DMA receive in circular mode — never needs restart */
-    HAL_UARTEx_ReceiveToIdle_DMA(hu, s_dma_rx, DMA_RX_BUF);
-    __HAL_DMA_DISABLE_IT(hu->hdmarx, DMA_IT_HT);  /* Disable half-transfer */
+    s_rx_wr = 0U;
+    s_rx_rd = 0U;
+    s_rx_stopped = false;
+    if (HAL_UARTEx_ReceiveToIdle_DMA(hu, s_dma_rx, DMA_RX_BUF) != HAL_OK) {
+        s_rx_stopped = true;   /* Try again on the next uart_rx_service() call */
+        return false;
+    }
+    return true;
+}
+
+/* Any framing, noise, parity or overrun error makes the HAL abort DMA reception
+   (HAL_UART_IRQHandler in stm32g4xx_hal_uart.c). Nothing more is received until it
+   is restarted. One noise pulse on an RS-485 line is enough to trigger this. */
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *hu)
+{
+    (void)hu;                  /* With several UARTs, check hu->Instance here */
+    s_rx_errors++;
+    s_rx_stopped = true;
+}
+
+/* Call from the reading task on every pass. Block with a timeout, not forever,
+   so that a stopped receiver is noticed. */
+void uart_rx_service(UART_HandleTypeDef *hu)
+{
+    if (s_rx_stopped) { (void)uart_rx_start(hu); }
 }
 
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *hu, uint16_t size)
