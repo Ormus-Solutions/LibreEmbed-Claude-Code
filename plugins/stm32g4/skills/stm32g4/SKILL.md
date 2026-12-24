@@ -35,6 +35,10 @@ B = 128 KB, C = 256 KB, E = 512 KB.
   them 4 KB. Start each separately erased area on a 4 KB boundary so it is valid in both modes.
 - On dual-bank parts with less than 512 KB, check the bank 2 start address in RM0440 before placing
   anything there. Do not assume it follows bank 1 directly.
+- Flash carries ECC per 64 bits. A write cut short by a reset or power loss can leave a double word that raises
+  an **NMI** when it is read (`FLASH->ECCR`, `ECCD` or `ECCD2`). Code that reads a log or settings area must expect
+  this: set a flag around the read, and in `NMI_Handler` clear the bits by writing 1 and mark that entry as bad.
+  Do not ignore an NMI that has another cause.
 - The vector table has 118 entries (16 system, 102 device), 472 bytes. `VTOR` needs the next power of two,
   so align the table to **512 bytes**.
 
@@ -92,6 +96,10 @@ For receive, use another channel with `DMA_REQUEST_SPI1_RX` and `DMA_PERIPH_TO_M
 - Each FDCAN has **28 standard and 8 extended filters**, and two RX FIFOs **3 messages deep**. The TX FIFO
   also holds 3. The layout is fixed, so H7 examples that size the message RAM do not apply.
 - With FIFOs this shallow, drain them from the interrupt into a queue. Polling from a slow task loses frames.
+- **Bus-off does not end by itself.** The hardware sets `CCCR.INIT`; the node stays silent until software clears
+  it. From a task, call `HAL_FDCAN_Stop()` and `HAL_FDCAN_Start()`, with a growing delay between attempts.
+- **Clock FDCAN from the crystal.** The internal HSI16 is not accurate enough for 1 Mbit/s over temperature. If the
+  crystal fails, stay off the bus instead of transmitting from the HSI16.
 - Number of FDCANs: G431 and G441 have 1; G471, G491 and G4A1 have 2; G473, G474, G483 and G484 have 3.
 - The boot loader in ROM on G47x and G48x parts cannot load firmware over FDCAN. That needs your own bootloader.
 
@@ -128,9 +136,10 @@ The HAL does this itself.
 |---|---|
 | RAM and FDCAN counts, vectors, `DBANK`, register names | ST `cmsis-device-g4`, `stm32g4*xx.h` |
 | Flash page sizes | `stm32g4xx_hal_flash.h` |
-| FDCAN filters and FIFOs | `SRAMCAN_*_NBR` in `stm32g4xx_hal_fdcan.c` |
+| FDCAN filters, FIFOs, stop and start | `SRAMCAN_*_NBR`, `HAL_FDCAN_Stop()`, `HAL_FDCAN_Start()` in `stm32g4xx_hal_fdcan.c` |
+| ECC flag names | `FLASH_ECCR_*` in `stm32g4*xx.h` |
 | SPI threshold, DMA requests | `stm32g4xx_ll_spi.h`, `stm32g4xx_hal_dma.h` |
 | CCM alias follows SRAM2 | ST AN4296 |
 
 **Confirm in RM0440 before relying on them:** the bank 2 start address, and which DMA paths
-reach the CCM alias. Confirm the ROM bootloader's interfaces in ST AN2606.
+reach the CCM alias, the ECC and NMI behaviour, and bus-off handling. HSI16 accuracy is in the data sheet of the part. Confirm the ROM bootloader's interfaces in ST AN2606.

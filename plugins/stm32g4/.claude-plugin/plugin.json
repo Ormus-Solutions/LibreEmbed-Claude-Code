@@ -1,6 +1,6 @@
 {
   "name": "stm32g4",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "STM32G4 family facts with their ST sources: memory maps, flash pages, vector alignment, DMAMUX, FDCAN limits, and porting from the STM32F4.",
   "author": {
     "name": "lucvt001",
