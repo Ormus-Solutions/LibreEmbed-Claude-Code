@@ -12,6 +12,7 @@ Changes in this fork for STM32G4 and FreeRTOS work. Every upstream plugin is kep
 - `stm32g4`, a plugin for facts that hold only for the STM32G4 family. The other plugins stay family-neutral.
 - `KNOWN_ISSUES.md`, the problems found in plugins this fork does not install.
 - A decision-table test for the safety hook, run by `scripts/check.sh`.
+- `TOOLCHAIN_SETUP.md`, what to install for STM32G4 work on macOS, Windows and Linux.
 
 ### Changed
 
