@@ -100,30 +100,7 @@ spi_status_t spi_init(SPI_HandleTypeDef *hspi) {
 }
 ```
 
-The DMA part of that example is specific to the F4, F7 and similar parts, which have DMA streams with fixed channels. STM32G4, L4+ and other parts with a DMAMUX use plain channels, and any channel can serve any request:
-
-```c
-// STM32G4: replaces step 4 above. GPIO and SPI setup stay the same.
-__HAL_RCC_DMAMUX1_CLK_ENABLE();          // Easy to miss: without it no request arrives
-__HAL_RCC_DMA1_CLK_ENABLE();
-
-static DMA_HandleTypeDef hdma_tx;
-hdma_tx.Instance = DMA1_Channel1;        // Any free channel
-hdma_tx.Init.Request = DMA_REQUEST_SPI1_TX;  // The DMAMUX selects the peripheral
-hdma_tx.Init.Direction = DMA_MEMORY_TO_PERIPH;
-hdma_tx.Init.MemInc = DMA_MINC_ENABLE;
-hdma_tx.Init.PeriphInc = DMA_PINC_DISABLE;
-hdma_tx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
-hdma_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
-hdma_tx.Init.Mode = DMA_NORMAL;
-hdma_tx.Init.Priority = DMA_PRIORITY_HIGH;
-if (HAL_DMA_Init(&hdma_tx) != HAL_OK) { return SPI_ERROR; }
-__HAL_LINKDMA(hspi, hdmatx, hdma_tx);
-// RX: the same on DMA1_Channel2 with DMA_REQUEST_SPI1_RX and DMA_PERIPH_TO_MEMORY
-
-HAL_NVIC_SetPriority(DMA1_Channel1_IRQn, 5, 0);
-HAL_NVIC_EnableIRQ(DMA1_Channel1_IRQn);
-```
+The DMA part of that example is specific to parts with DMA streams and fixed channels, such as the F4 and F7. Parts with a DMAMUX (G0, G4, L4+ and others) use `Init.Request` to select the peripheral, and need the DMAMUX clock enabled where it has one. For a complete G4 example, see the `stm32g4` skill.
 
 ### 3. Choose the transfer mode
 

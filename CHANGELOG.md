@@ -9,6 +9,7 @@ Changes in this fork for STM32G4 and FreeRTOS work. Every upstream plugin is kep
 ### Added
 
 - `firmware-reference`, a plugin with two skills adapted from low-level-dev-skills: `linker-scripts` and `datasheet-and-refmanual-reading`.
+- `stm32g4`, a plugin for facts that hold only for the STM32G4 family. The other plugins stay family-neutral.
 - `KNOWN_ISSUES.md`, the problems found in plugins this fork does not install.
 - A decision-table test for the safety hook, run by `scripts/check.sh`.
 
@@ -18,7 +19,7 @@ Changes in this fork for STM32G4 and FreeRTOS work. Every upstream plugin is kep
 
 ### Fixed
 
-- `communication-buses`: UART DMA reception restarts after an error, SPI DMA handles start failure and timeout, the 8-bit SPI receive threshold is explained, STM32F4-only code is labelled, and the STM32G4 FDCAN filter numbers are correct.
+- `communication-buses`: UART DMA reception restarts after an error, SPI DMA handles start failure and timeout, the 8-bit SPI receive threshold is explained, STM32F4-only code is labelled, and FDCAN filter limits are given per family.
 - `rtos-patterns`: queues, semaphores, and event groups are created before the scheduler starts, and interrupt stack is no longer counted in every task.
 - `memory-management`: no longer includes `heap_5.h`, which does not exist.
 - `debug-trace`: correct method for locating an imprecise bus fault.

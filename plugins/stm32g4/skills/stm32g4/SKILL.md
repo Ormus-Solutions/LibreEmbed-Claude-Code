@@ -1,0 +1,136 @@
+---
+name: stm32g4
+description: Facts that hold only for the STM32G4 family, with their ST sources, covering memory maps, flash pages, vector table alignment, DMAMUX, FDCAN limits, SPI and USART register differences. Use when writing, porting, or reviewing firmware for any STM32G4 part (G431, G441, G471, G473, G474, G483, G484, G491, G4A1), or when STM32F4 example code is being adapted to a G4.
+---
+
+# STM32G4
+
+Use this with the general skills (`communication-buses`, `linker-scripts`, `rtos-patterns`). They stay
+family-neutral. Where they disagree with this file on a G4, this file wins.
+
+**Do not apply this file to another STM32 family.** For other parts, look the same facts up in their own
+device header and reference manual.
+
+## Memory map
+
+| Parts | SRAM1 at `0x20000000` | SRAM2 | CCM SRAM at `0x10000000` | CCM alias | Total RAM |
+|---|---|---|---|---|---|
+| G471, G473, G474, G483, G484 | 80 KB | 16 KB at `0x20014000` | 32 KB | `0x20018000` | 128 KB |
+| G491, G4A1 | 80 KB | 16 KB at `0x20014000` | 16 KB | `0x20018000` | 112 KB |
+| G431, G441 | 16 KB | 6 KB at `0x20004000` | 10 KB | `0x20005800` | 32 KB |
+
+Flash starts at `0x08000000`. The size letter in the part number gives its size: 6 = 32 KB, 8 = 64 KB,
+B = 128 KB, C = 256 KB, E = 512 KB.
+
+- **Choose one view of the CCM SRAM.** The alias places it directly after SRAM2, so ST's G474 script uses a
+  single 128 KB `RAM` region that already includes it. If you add a `CCMRAM` region at `0x10000000`,
+  shorten `RAM` by the CCM size. Otherwise two variables can share memory with no linker error.
+- **DMA cannot use the `0x10000000` address.** Keep DMA buffers in SRAM1 or SRAM2.
+- CCM SRAM can hold code, unlike on the STM32F4.
+
+## Flash and vector table
+
+- Programming is 64 bits at a time, and erasing is by page. There are no F4-style sectors.
+- Pages are 2 KB. On parts with the `DBANK` option (G471, G473, G474, G483, G484), single-bank mode makes
+  them 4 KB. Start each separately erased area on a 4 KB boundary so it is valid in both modes.
+- On dual-bank parts with less than 512 KB, check the bank 2 start address in RM0440 before placing
+  anything there. Do not assume it follows bank 1 directly.
+- The vector table has 118 entries (16 system, 102 device), 472 bytes. `VTOR` needs the next power of two,
+  so align the table to **512 bytes**.
+
+An application behind a 32 KB bootloader, on a 512 KB G474:
+
+```ld
+MEMORY
+{
+    /* The bootloader's own script uses ORIGIN = 0x08000000, LENGTH = 32K */
+    FLASH (rx)  : ORIGIN = 0x08008000, LENGTH = 512K - 32K
+    RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 128K
+}
+```
+
+Set `SCB->VTOR = 0x08008000` before enabling interrupts. An image header placed in front of the vectors
+must be padded to 512 bytes, or stored elsewhere.
+
+## DMA and DMAMUX
+
+The G4 has DMA channels, not streams. Any channel can serve any request, which the DMAMUX selects.
+
+```c
+static DMA_HandleTypeDef s_hdma_spi1_tx;
+
+HAL_StatusTypeDef spi1_tx_dma_init(SPI_HandleTypeDef *hspi)
+{
+    __HAL_RCC_DMAMUX1_CLK_ENABLE();      /* Easy to miss: without it no request arrives */
+    __HAL_RCC_DMA1_CLK_ENABLE();
+
+    s_hdma_spi1_tx.Instance                 = DMA1_Channel1;       /* Any free channel */
+    s_hdma_spi1_tx.Init.Request             = DMA_REQUEST_SPI1_TX;
+    s_hdma_spi1_tx.Init.Direction           = DMA_MEMORY_TO_PERIPH;
+    s_hdma_spi1_tx.Init.PeriphInc           = DMA_PINC_DISABLE;
+    s_hdma_spi1_tx.Init.MemInc              = DMA_MINC_ENABLE;
+    s_hdma_spi1_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+    s_hdma_spi1_tx.Init.MemDataAlignment    = DMA_MDATAALIGN_BYTE;
+    s_hdma_spi1_tx.Init.Mode                = DMA_NORMAL;
+    s_hdma_spi1_tx.Init.Priority            = DMA_PRIORITY_HIGH;
+    if (HAL_DMA_Init(&s_hdma_spi1_tx) != HAL_OK) { return HAL_ERROR; }
+    __HAL_LINKDMA(hspi, hdmatx, s_hdma_spi1_tx);
+
+    HAL_NVIC_SetPriority(DMA1_Channel1_IRQn, 5, 0);
+    HAL_NVIC_EnableIRQ(DMA1_Channel1_IRQn);
+    return HAL_OK;
+}
+
+void DMA1_Channel1_IRQHandler(void) { HAL_DMA_IRQHandler(&s_hdma_spi1_tx); }
+```
+
+For receive, use another channel with `DMA_REQUEST_SPI1_RX` and `DMA_PERIPH_TO_MEMORY`.
+
+## FDCAN
+
+- The driver is `HAL_FDCAN_*`. The bxCAN `HAL_CAN_*` driver does not exist on the G4.
+- Each FDCAN has **28 standard and 8 extended filters**, and two RX FIFOs **3 messages deep**. The TX FIFO
+  also holds 3. The layout is fixed, so H7 examples that size the message RAM do not apply.
+- With FIFOs this shallow, drain them from the interrupt into a queue. Polling from a slow task loses frames.
+- Number of FDCANs: G431 and G441 have 1; G471, G491 and G4A1 have 2; G473, G474, G483 and G484 have 3.
+- The boot loader in ROM on G47x and G48x parts cannot load firmware over FDCAN. That needs your own bootloader.
+
+## SPI
+
+The SPI has a receive FIFO. For 8-bit frames with LL or register code, set the threshold once before
+enabling the SPI, or `RXNE` waits for 16 bits and a one-byte transfer hangs:
+
+```c
+LL_SPI_SetRxFIFOThreshold(SPI1, LL_SPI_RX_FIFO_TH_QUARTER);
+```
+
+The HAL does this itself.
+
+## USART
+
+- `ISR` and `RDR`/`TDR` replace the F4's `SR` and `DR`.
+- Clear an overrun by writing `USART_ICR_ORECF` to `ICR`. Reading the data register does not clear it, so an
+  interrupt handler written for the F4 re-enters forever.
+
+## Common mistakes when porting from an STM32F4
+
+| F4 code | On the G4 |
+|---|---|
+| `RCC->AHB1ENR` GPIO clock bits | GPIO clocks are in `RCC->AHB2ENR`. Bit 0 of `AHB1ENR` is DMA1 |
+| `DMA2_Stream3`, `Init.Channel` | `DMA1_Channel1`, `Init.Request`, and the DMAMUX clock |
+| `HAL_CAN_*` | `HAL_FDCAN_*`, set up again from the start |
+| Flash sectors | 2 KB pages, or 4 KB in single-bank mode |
+| 64 KB of data-only CCM | Up to 32 KB of CCM, also visible through the SRAM alias |
+
+## Sources
+
+| Facts | Source |
+|---|---|
+| RAM and FDCAN counts, vectors, `DBANK`, register names | ST `cmsis-device-g4`, `stm32g4*xx.h` |
+| Flash page sizes | `stm32g4xx_hal_flash.h` |
+| FDCAN filters and FIFOs | `SRAMCAN_*_NBR` in `stm32g4xx_hal_fdcan.c` |
+| SPI threshold, DMA requests | `stm32g4xx_ll_spi.h`, `stm32g4xx_hal_dma.h` |
+| CCM alias follows SRAM2 | ST AN4296 |
+
+**Confirm in RM0440 before relying on them:** the bank 2 start address, and which DMA paths
+reach the CCM alias. Confirm the ROM bootloader's interfaces in ST AN2606.

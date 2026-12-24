@@ -206,7 +206,7 @@ For 500 kbps on 42 MHz APB clock:
 
 ### Filter banks
 
-For STM32 bxCAN (F4 and similar; not FDCAN parts such as the G4):
+For STM32 bxCAN (F4 and similar; not FDCAN parts):
 - 14 filter banks per CAN peripheral
 - Each bank: 16-bit list mode (4 IDs) OR 16-bit mask mode (2 ID/mask pairs) OR 32-bit list (2 IDs) OR 32-bit mask (1 ID/mask)
 
@@ -401,7 +401,7 @@ bool uart_rx_start(UART_HandleTypeDef *hu)
 }
 
 /* Any framing, noise, parity or overrun error makes the HAL abort DMA reception
-   (HAL_UART_IRQHandler in stm32g4xx_hal_uart.c). Nothing more is received until it
+   (HAL_UART_IRQHandler; the same on F4, G0, G4, H7 and L4). Nothing more is received until it
    is restarted. One noise pulse on an RS-485 line is enough to trigger this. */
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *hu)
 {
@@ -437,7 +437,7 @@ uint8_t uart_read_byte(void) {
 
 ### CAN Transmit and Receive (bxCAN: STM32F4 and similar)
 
-STM32G4, H7 and other parts with FDCAN do not have the `HAL_CAN_*` driver. They use
+Parts with FDCAN (G0, G4, H5, H7, L5, U5) do not have the `HAL_CAN_*` driver. They use
 `HAL_FDCAN_*`, with different handles, filters, and interrupts. Do not port this code by
 renaming the calls.
 

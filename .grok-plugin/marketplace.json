@@ -122,6 +122,13 @@
       "source": "./plugins/firmware-reference"
     },
     {
+      "name": "stm32g4",
+      "description": "STM32G4 family facts with their ST sources: memory maps, flash pages, vector alignment, DMAMUX, FDCAN limits, and porting from the STM32F4.",
+      "version": "1.0.0",
+      "category": "developer-tools",
+      "source": "./plugins/stm32g4"
+    },
+    {
       "name": "libre-embed-hooks",
       "description": "Optional safety hooks for firmware work: block option-byte, read-protection, and mass-erase commands, confirm before flash, reset, and secret-file operations, detect embedded projects at session start, and flag empty files after edits.",
       "version": "1.1.0",

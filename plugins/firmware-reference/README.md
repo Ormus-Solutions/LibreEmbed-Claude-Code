@@ -4,7 +4,7 @@
 
 | Skill | What it covers |
 |---|---|
-| `linker-scripts` | Memory regions, load and run addresses, startup symbols, C++ and newlib sections, common linker errors, and the STM32G473/G474 memory map |
+| `linker-scripts` | Memory regions, load and run addresses, startup symbols, C++ and newlib sections, and common linker errors |
 | `datasheet-and-refmanual-reading` | Which document answers which question, reading register maps, errata, and recording sources |
 
 There is no agent or command. Claude loads a skill when its description matches the task.

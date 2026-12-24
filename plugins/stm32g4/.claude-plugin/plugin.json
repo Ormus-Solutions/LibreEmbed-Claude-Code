@@ -1,0 +1,19 @@
+{
+  "name": "stm32g4",
+  "version": "1.0.0",
+  "description": "STM32G4 family facts with their ST sources: memory maps, flash pages, vector alignment, DMAMUX, FDCAN limits, and porting from the STM32F4.",
+  "author": {
+    "name": "lucvt001",
+    "url": "https://github.com/lucvt001"
+  },
+  "homepage": "https://github.com/lucvt001/LibreEmbed-Claude-Code",
+  "repository": "https://github.com/lucvt001/LibreEmbed-Claude-Code",
+  "license": "MIT",
+  "keywords": [
+    "embedded",
+    "stm32",
+    "stm32g4",
+    "fdcan",
+    "dmamux"
+  ]
+}
