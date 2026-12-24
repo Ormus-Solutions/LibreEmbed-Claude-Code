@@ -22,7 +22,8 @@ CFSR = 0x00020000 → UFSR.INVSTATE (bit 17)
 
 CFSR = 0x00000400 → BFSR.IMPRECISERR (bit 10)
   Cause: Imprecise bus error. BFAR is not valid.
-  Common cause: DMA write to invalid address, async fault from write buffer.
+  Common cause: a buffered store to an invalid address or to a peripheral without a clock.
+  A DMA transfer to a bad address does not raise it: check the DMA transfer error flag.
   To locate it: on Cortex-M3/M4, set SCnSCB->ACTLR |= SCnSCB_ACTLR_DISDEFWBUF_Msk
   early in main() and reproduce. Writes are no longer buffered, so the fault becomes
   precise and BFAR is valid. Debug builds only: it slows every store.
@@ -33,7 +34,8 @@ CFSR = 0x00008200 → BFSR.PRECISERR + BFSR.BFARVALID
 
 CFSR = 0x02000000 → UFSR.DIVBYZERO (bit 25)
   Cause: Integer divide by zero.
-  Fix: enable div-by-zero trap: SCB->CCR |= SCB_CCR_DIV_0_TRP_Msk.
+  Fix: check the divisor before dividing. Use the stacked PC to find the line.
+  It is raised only if SCB->CCR.DIV_0_TRP is set. Without the trap the result is silently 0.
 ```
 
 ---
@@ -170,6 +172,7 @@ void DebugMon_Handler(void)
 - **Using printf for timing analysis**: printf is slow (UART or ITM) and perturbs timing. Use DWT->CYCCNT or toggle a GPIO on oscilloscope.
 - **Compiling with -O0 always**: some bugs are optimizer-sensitive. Debug with -Og (debug optimizations) to get accurate backtraces while keeping most debug info.
 - **Ignoring IMPRECISERR**: it means the fault address is not directly available. On Cortex-M3/M4, disable write buffering (`SCnSCB_ACTLR_DISDEFWBUF_Msk`) in a debug build and reproduce it. BFHFNMIGN does not help: it makes high-priority handlers ignore bus faults.
+- **A fault handler that only stops**: in the field there is no debugger, so the cause is lost at the next reset. Save a record that survives the reset; see "HardFault Handler with Register Dump" in the `debug-engineer` agent.
 - **Not initializing DWT before using cycle counter**: CoreDebug->DEMCR bit must be set first, or DWT->CYCCNT stays 0.
 
 ## References

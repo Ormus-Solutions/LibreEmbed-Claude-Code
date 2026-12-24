@@ -108,32 +108,67 @@ void HardFault_Handler(void)
     );
 }
 
+/* Survives a reset, not a power loss. The linker script needs a NOLOAD .noinit section that the
+   start-up code does not clear. */
+typedef struct {
+    uint32_t magic;
+    uint32_t frame[8];   /* R0, R1, R2, R3, R12, LR, PC, xPSR */
+    uint32_t cfsr, hfsr, mmfar, bfar;
+    uint32_t check;      /* Must be last */
+} fault_record_t;
+
+#define FAULT_MAGIC 0xFA017C0DU
+
+static fault_record_t s_fault __attribute__((section(".noinit")));
+
+extern uint32_t _ram_start[], _ram_end[];   /* From the linker script */
+
+static uint32_t fault_check(const fault_record_t *f)
+{
+    const uint32_t *w = (const uint32_t *)f;
+    uint32_t sum = 0x5A5A5A5AU;
+    for (size_t i = 0; i < offsetof(fault_record_t, check) / sizeof(uint32_t); i++) {
+        sum = ((sum << 5) | (sum >> 27)) ^ w[i];
+    }
+    return sum;
+}
+
+__attribute__((used))
 void HardFault_HandlerC(uint32_t *sp)
 {
-    /* Exception frame layout: R0, R1, R2, R3, R12, LR, PC, xPSR */
-    volatile uint32_t r0   = sp[0];
-    volatile uint32_t r1   = sp[1];
-    volatile uint32_t r2   = sp[2];
-    volatile uint32_t r3   = sp[3];
-    volatile uint32_t r12  = sp[4];
-    volatile uint32_t lr   = sp[5];  /* Link register at fault */
-    volatile uint32_t pc   = sp[6];  /* Program counter at fault */
-    volatile uint32_t xpsr = sp[7];
+    s_fault = (fault_record_t){ .magic = FAULT_MAGIC, .cfsr = SCB->CFSR, .hfsr = SCB->HFSR,
+                                .mmfar = SCB->MMFAR, .bfar = SCB->BFAR };
 
-    volatile uint32_t cfsr  = SCB->CFSR;
-    volatile uint32_t hfsr  = SCB->HFSR;
-    volatile uint32_t mmfar = SCB->MMFAR;
-    volatile uint32_t bfar  = SCB->BFAR;
+    /* After a stack overflow sp can point outside RAM. Reading it would lock up the CPU. */
+    if (((uintptr_t)sp % 4U) == 0U && sp >= _ram_start && sp + 8 <= _ram_end) {
+        for (int i = 0; i < 8; i++) { s_fault.frame[i] = sp[i]; }
+    }
+    s_fault.check = fault_check(&s_fault);
+    __DSB();                             /* With a data cache (Cortex-M7), also clean it here */
 
-    /* Set breakpoint: inspect all of the above in debugger */
-    __BKPT(0);
-    (void)r0; (void)r1; (void)r2; (void)r3;
-    (void)r12; (void)lr; (void)pc; (void)xpsr;
-    (void)cfsr; (void)hfsr; (void)mmfar; (void)bfar;
+    if ((CoreDebug->DHCSR & CoreDebug_DHCSR_C_DEBUGEN_Msk) != 0U) {
+        __BKPT(0);                       /* Debugger attached: inspect s_fault */
+    }
+    NVIC_SystemReset();
+}
 
-    for (;;) {}
+/* Call once early in main(). Returns true if the previous run ended in a fault. */
+bool fault_take(fault_record_t *out)
+{
+    bool valid = s_fault.magic == FAULT_MAGIC && s_fault.check == fault_check(&s_fault);
+    if (valid) { *out = s_fault; }
+    s_fault.magic = 0U;
+    return valid;
 }
 ```
+
+- Trust `mmfar` and `bfar` only if `MMARVALID` or `BFARVALID` is set in `cfsr`.
+- Put loads and actuators in their safe state first, if a reset does not do that by itself.
+- This handler still uses the stack that was active. If the main stack may overflow, load a separate stack into MSP in
+  `HardFault_Handler` before the branch.
+- **If the firmware can switch off its own supply** (for example after a watchdog reset), copy the record to flash first:
+  a power cycle erases RAM. Count these power cycles in flash, limit them, and do not switch off if the write failed.
+  Otherwise a fault at every start turns the board off and on for ever.
 
 ### ITM Printf via SWO
 
