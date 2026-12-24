@@ -23,7 +23,9 @@ CFSR = 0x00020000 → UFSR.INVSTATE (bit 17)
 CFSR = 0x00000400 → BFSR.IMPRECISERR (bit 10)
   Cause: Imprecise bus error. BFAR is not valid.
   Common cause: DMA write to invalid address, async fault from write buffer.
-  Fix: set SCB->CCR |= SCB_CCR_BFHFNMIGN_Msk temporarily to locate source.
+  To locate it: on Cortex-M3/M4, set SCnSCB->ACTLR |= SCnSCB_ACTLR_DISDEFWBUF_Msk
+  early in main() and reproduce. Writes are no longer buffered, so the fault becomes
+  precise and BFAR is valid. Debug builds only: it slows every store.
 
 CFSR = 0x00008200 → BFSR.PRECISERR + BFSR.BFARVALID
   Cause: Precise data bus error. BFAR = 0xE000ED38 contains fault address.
@@ -167,7 +169,7 @@ void DebugMon_Handler(void)
 
 - **Using printf for timing analysis**: printf is slow (UART or ITM) and perturbs timing. Use DWT->CYCCNT or toggle a GPIO on oscilloscope.
 - **Compiling with -O0 always**: some bugs are optimizer-sensitive. Debug with -Og (debug optimizations) to get accurate backtraces while keeping most debug info.
-- **Ignoring IMPRECISERR**: it means the fault address is not directly available. Enable BFHFNMIGN + process in NMI to find the source.
+- **Ignoring IMPRECISERR**: it means the fault address is not directly available. On Cortex-M3/M4, disable write buffering (`SCnSCB_ACTLR_DISDEFWBUF_Msk`) in a debug build and reproduce it. BFHFNMIGN does not help: it makes high-priority handlers ignore bus faults.
 - **Not initializing DWT before using cycle counter**: CoreDebug->DEMCR bit must be set first, or DWT->CYCCNT stays 0.
 
 ## References
