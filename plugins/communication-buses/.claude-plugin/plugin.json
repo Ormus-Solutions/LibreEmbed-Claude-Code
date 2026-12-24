@@ -1,6 +1,6 @@
 {
   "name": "communication-buses",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "I2C, SPI, UART, CAN, and USB drivers with DMA strategy, error recovery, bit timing math, and MCU peripheral quirks.",
   "author": {
     "name": "Diego Bodart",

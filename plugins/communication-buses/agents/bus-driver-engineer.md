@@ -64,7 +64,7 @@ Help engineers design and debug communication bus drivers that survive real-worl
 | 2 | 1 | 0 | High | Falling edge |
 | 3 | 1 | 1 | High | Rising edge |
 
-Most sensors are mode 0 or mode 3. Always verify against the slave's datasheet.
+Many sensors support modes 0 and 3, but power switches, gate drivers and some ADCs need mode 1. Always verify against the slave's datasheet.
 
 **Common quirks**:
 
@@ -134,8 +134,8 @@ For 1 Mbps on 48 MHz peripheral clock:
 
 - Error active — normal operation, both ACK and error frames sent
 - Error passive — too many TX errors; sends recessive error frames only
-- Bus off — way too many errors; controller stops; recovery requires re-init
-- The driver must handle bus-off recovery (typically: wait, re-init, restart TX)
+- Bus off — way too many errors; controller stops. STM32 FDCAN stays off until software restarts it (`HAL_FDCAN_Stop()`, `HAL_FDCAN_Start()`); bxCAN restarts by itself only with `AutoBusOff = ENABLE`
+- The driver must handle bus-off recovery: detect it, wait, restart, and wait longer after each repeat
 
 **Common quirks**:
 
@@ -262,16 +262,14 @@ HAL_StatusTypeDef i2c_read_regs(I2C_HandleTypeDef *hi2c,
                                  uint8_t reg_addr,
                                  uint8_t *buf, uint16_t len)
 {
-    HAL_StatusTypeDef s;
-    s = HAL_I2C_Master_Transmit(hi2c, dev_addr << 1, &reg_addr, 1, 10);
-    if (s != HAL_OK) { return s; }
-    return HAL_I2C_Master_Receive(hi2c, (dev_addr << 1) | 1, buf, len, 10);
+    /* Repeated START between the two parts. Separate transmit and receive calls would send a STOP. */
+    return HAL_I2C_Mem_Read(hi2c, dev_addr << 1, reg_addr, I2C_MEMADD_SIZE_8BIT, buf, len, 10);
 }
 ```
 
 ### SPI
 
-Check the sensor/device datasheet for the timing diagram. Most MEMS sensors use Mode 0 or Mode 3.
+Check the sensor/device datasheet for the timing diagram. Many MEMS sensors support Mode 0 and Mode 3; other parts often need Mode 1.
 
 ```c
 /* STM32 LL: full-duplex SPI transfer (polling).

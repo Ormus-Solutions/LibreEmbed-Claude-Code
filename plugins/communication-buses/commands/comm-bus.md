@@ -124,29 +124,7 @@ Every bus has them. Don't ship a driver that silently fails on errors.
 **I2C errors**:
 - NAK on address: slave not present or wrong address. Retry once, then escalate.
 - NAK on data: slave saturated. Retry from start with backoff.
-- Bus stuck (SDA held low by slave): recovery requires master to pulse SCL 9-16 times then issue STOP. The agent provides the code:
-
-```c
-void i2c_bus_recover(void) {
-    // Switch SDA + SCL to GPIO mode (out of AF)
-    // Drive SCL low → high cycles
-    for (int i = 0; i < 16; i++) {
-        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8, GPIO_PIN_RESET);  // SCL low
-        HAL_Delay(1);
-        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8, GPIO_PIN_SET);    // SCL high
-        HAL_Delay(1);
-        if (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_9) == GPIO_PIN_SET) {
-            // SDA released
-            break;
-        }
-    }
-    // Generate STOP: SCL high, SDA low → high
-    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_9, GPIO_PIN_RESET);
-    HAL_Delay(1);
-    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_9, GPIO_PIN_SET);
-    // Restore SDA + SCL to AF, re-init I2C peripheral
-}
-```
+- Bus stuck (SDA held low by slave): switch both pins to open-drain GPIO, pulse SCL up to 9 times until SDA is high, send STOP, restore the pins and re-init. Use `i2c_bus_recover()` from the `communication-buses` skill, and run it at start-up as well.
 
 **SPI errors**:
 - BSY flag stuck: known STM32F4 issue; use TXE + RXNE patterns, not BSY
@@ -158,8 +136,8 @@ void i2c_bus_recover(void) {
 - Overrun: RX not drained fast enough. Increase RX FIFO threshold OR add DMA.
 
 **CAN errors**:
-- Bus-off: too many TX errors. Wait for hardware "bus-off recovery" condition (128 × 11 recessive bits) OR explicitly re-init.
-- The agent provides the re-init sequence.
+- Bus-off: too many TX errors. STM32 FDCAN never comes back by itself: software must stop and start it. bxCAN does only with `AutoBusOff = ENABLE`.
+- Restart from a task with a growing delay. See "Error states" in the `communication-buses` skill.
 
 ### 5. Address peripheral quirks
 
