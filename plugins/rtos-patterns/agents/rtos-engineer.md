@@ -73,10 +73,10 @@ Per task:
 
 1. Build with `arm-none-eabi-gcc -fstack-usage` to get per-function stack usage
 2. Walk the task's call graph; sum the per-function usage for the deepest path
-3. Add safety margin: 30% for plain task, 50% if the task can be preempted to a deep ISR
-4. Add ISR stack usage (FreeRTOS Cortex-M port uses MSP for ISRs; Zephyr uses per-task or per-CPU depending on config)
+3. Add safety margin: 30%, or 50% if the deepest path is uncertain (recursion, function pointers, `printf`)
+4. Budget ISR stack separately: the FreeRTOS Cortex-M port runs ISRs on the main stack (MSP), so nested ISR usage is counted once there, not in every task. Zephyr uses per-CPU or per-task stacks depending on config
 
-For Cortex-M with FPU, lazy stacking is the default but adds 132 bytes per FPU-using task on first context save. Account for it.
+Each task stack also holds its saved context: about 208 bytes on the Cortex-M4F port if the task uses the FPU, about 72 if it does not.
 
 ### Watchdog patterns
 

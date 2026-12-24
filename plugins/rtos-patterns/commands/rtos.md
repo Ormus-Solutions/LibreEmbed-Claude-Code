@@ -135,8 +135,9 @@ SensorTask call graph:
 
 Estimated deepest stack use: 480 bytes
 Safety margin (+30%): 624 bytes
-ISR preemption budget: 256 bytes (SysTick + UART RX + EXTI worst-case)
-Total: 880 bytes → round up to next 4-byte boundary, then add MPU guard if used
+Saved context (Cortex-M4F, FPU used): 208 bytes
+ISRs: not counted here, they run on the main stack (MSP)
+Total: 832 bytes → round up to next 4-byte boundary, then add MPU guard if used
 Recommended StackSize: 1024 bytes (1 KB)
 ```
 

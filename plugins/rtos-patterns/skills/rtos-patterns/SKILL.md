@@ -131,8 +131,8 @@ Critical: **don't use a counting semaphore as a mutex**. Counting semaphores don
 
 1. Build with `-fstack-usage`. Per-function stack usage lands in `.su` files next to each `.o`.
 2. Walk the call graph from each task's entry point. Sum the deepest path.
-3. Add the worst-case ISR preemption stack — sum of ALL ISR stack usages (since any can preempt any task).
-4. For Cortex-M with FPU, add 132 bytes for lazy FP stacking on first FP use.
+3. Add the saved context. On the FreeRTOS Cortex-M4F port that is about 208 bytes for a task that uses the FPU (104-byte hardware frame, 100 bytes saved by PendSV, 4 of alignment) and about 72 bytes for one that does not.
+4. Do not add ISR usage to each task. On FreeRTOS Cortex-M ports, handlers run on the main stack (MSP). Budget the deepest chain of nested ISRs once, in the linker script's main stack. Other RTOSes and ports can differ.
 5. Multiply by 1.3 for safety margin. 1.5 if you're not sure about the ISR worst-case.
 6. Round up to a nice boundary (multiple of 64 or 128 bytes).
 
