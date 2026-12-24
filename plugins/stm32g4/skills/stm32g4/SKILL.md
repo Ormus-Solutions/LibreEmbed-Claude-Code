@@ -8,6 +8,14 @@ description: Facts that hold only for the STM32G4 family, with their ST sources,
 Use this with the general skills (`communication-buses`, `linker-scripts`, `rtos-patterns`). They stay
 family-neutral. Where they disagree with this file on a G4, this file wins.
 
+More detail for G473 and G474, with code that compiles:
+
+| Skill | For |
+|---|---|
+| `g4-peripherals` | Clock, FDCAN, UART DMA, SPI, ADC, flash writes, ECC NMI, IWDG |
+| `g4-can-stacks` | CANopenNode and DroneCAN, two buses, command timeouts, CAN bootloader notes |
+| `g4-build-flash` | CMake template, host tests, size check, USB flashing, USB logs |
+
 **Do not apply this file to another STM32 family.** For other parts, look the same facts up in their own
 device header and reference manual.
 
@@ -33,8 +41,8 @@ B = 128 KB, C = 256 KB, E = 512 KB.
 - Programming is 64 bits at a time, and erasing is by page. There are no F4-style sectors.
 - Pages are 2 KB. On parts with the `DBANK` option (G471, G473, G474, G483, G484), single-bank mode makes
   them 4 KB. Start each separately erased area on a 4 KB boundary so it is valid in both modes.
-- On dual-bank parts with less than 512 KB, check the bank 2 start address in RM0440 before placing
-  anything there. Do not assume it follows bank 1 directly.
+- On a G47x or G48x in dual-bank mode, bank 2 starts at `0x08040000` for every flash size. A 256 KB part has a gap
+  between its two 128 KB banks.
 - Flash carries ECC per 64 bits. A write cut short by a reset or power loss can leave a double word that raises
   an **NMI** when it is read (`FLASH->ECCR`, `ECCD` or `ECCD2`). Code that reads a log or settings area must expect
   this: set a flag around the read, and in `NMI_Handler` clear the bits by writing 1 and mark that entry as bad.
@@ -141,5 +149,10 @@ The HAL does this itself.
 | SPI threshold, DMA requests | `stm32g4xx_ll_spi.h`, `stm32g4xx_hal_dma.h` |
 | CCM alias follows SRAM2 | ST AN4296 |
 
-**Confirm in RM0440 before relying on them:** the bank 2 start address, and which DMA paths
-reach the CCM alias, the ECC and NMI behaviour, and bus-off handling. HSI16 accuracy is in the data sheet of the part. Confirm the ROM bootloader's interfaces in ST AN2606.
+| Bank 2 at `0x08040000`, ECC and NMI, `DBANK` as delivered | RM0440 Rev 9, 3.3 |
+| DMA reaches CCM only through the alias | RM0440 2.4 |
+| Bus-off needs software to clear `INIT` | RM0440 44.4 |
+| HSI16 drift | DS12288 Rev 6 Table 43 |
+| ROM bootloader has no FDCAN | AN2606 Rev 71, section 53 |
+
+The RM0440 and data sheet entries were checked for G473 and G474. Look them up again for a smaller G4 part.

@@ -123,8 +123,8 @@
     },
     {
       "name": "stm32g4",
-      "description": "STM32G4 family facts with their ST sources: memory maps, flash pages, vector alignment, DMAMUX, FDCAN limits, and porting from the STM32F4.",
-      "version": "1.0.1",
+      "description": "STM32G4 support: family facts with their ST sources, drivers for clock, FDCAN, UART, ADC and flash, CANopenNode and DroneCAN on FreeRTOS, and a CMake project template with guarded USB flashing.",
+      "version": "1.1.0",
       "category": "developer-tools",
       "source": "./plugins/stm32g4"
     },

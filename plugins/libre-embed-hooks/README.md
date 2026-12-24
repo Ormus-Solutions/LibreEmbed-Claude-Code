@@ -21,7 +21,7 @@ No hook writes log files. Without `jq` on your `PATH`, the `SessionStart` and `P
 ## Install
 
 ```text
-/plugin marketplace add HermeticOrmus/LibreEmbed-Claude-Code
+/plugin marketplace add lucvt001/LibreEmbed-Claude-Code
 /plugin install libre-embed-hooks@libre-embed
 ```
 

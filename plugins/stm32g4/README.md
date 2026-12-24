@@ -5,7 +5,15 @@
 The other plugins stay family-neutral. This one holds what would be wrong on another chip: memory maps, flash
 pages, vector table alignment, DMAMUX setup, FDCAN limits, and what changes when porting from an STM32F4.
 
-There is one skill, `stm32g4`, and no agent or command. Claude loads it when the work is for a G4 part.
+| Skill | Contents |
+|---|---|
+| `stm32g4` | Family facts and porting from an STM32F4 |
+| `g4-peripherals` | Clock, FDCAN, DMAMUX, UART DMA, SPI, ADC, flash, IWDG, with drivers |
+| `g4-can-stacks` | CANopenNode and DroneCAN with FreeRTOS, two buses, command timeouts |
+| `g4-build-flash` | CMake template, host tests, image size check, USB flashing and logs |
+
+The last three are for G473 and G474. There is no agent or command. Claude loads a skill when the work is for a G4 part.
+The code was compiled for both parts, and the CAN code and the tools were tested on a PC. Nothing was run on hardware.
 For another family, leave this plugin out and add a similar one.
 
 ## Install

@@ -10,6 +10,7 @@ Changes in this fork for STM32G4 and FreeRTOS work. Every upstream plugin is kep
 
 - `firmware-reference`, a plugin with two skills adapted from low-level-dev-skills: `linker-scripts` and `datasheet-and-refmanual-reading`.
 - `stm32g4`, a plugin for facts that hold only for the STM32G4 family. The other plugins stay family-neutral.
+- `stm32g4`: three skills for the G473 and G474 with code. `g4-peripherals` (clock, FDCAN, UART DMA, ADC, flash), `g4-can-stacks` (CANopenNode, DroneCAN, command timeouts) and `g4-build-flash` (CMake template, image size check, USB flashing and logs). Compiled and tested on a PC, not run on hardware.
 - `KNOWN_ISSUES.md`, the problems found in plugins this fork does not install.
 - A decision-table test for the safety hook, run by `scripts/check.sh`.
 - `TOOLCHAIN_SETUP.md`, what to install for STM32G4 work on macOS, Windows and Linux.

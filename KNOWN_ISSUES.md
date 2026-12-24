@@ -16,6 +16,7 @@ The list covers what was found while comparing the examples with ST's headers. I
 | `bootloader-design` | `agents/bootloader-engineer.md`, image header | The struct is 144 bytes, not the 128 its comment says |
 | `bootloader-design` | `agents/bootloader-engineer.md`, signature check | Passes a raw 64-byte signature to a function that expects DER encoding |
 | `bootloader-design` | `skills/bootloader-patterns/SKILL.md`, linker note | Puts the vector table at offset `0x80`. The STM32G4 table needs 512-byte alignment |
+| `bootloader-design` | `skills/bootloader-patterns/SKILL.md`, application linker script | Starts the application at `0x08008080`. On the STM32G4 its vector table must be on 512 bytes, for example `0x08008000` or `0x08008200` |
 | `firmware-update` | Flash examples | Assume STM32F4 flash sectors. The G4 erases by page and programs 64 bits at a time |
 | `power-management` | Agent, command and skill | Calls `HAL_PWREx_EnterSTOP2Mode`. The G4 has no Stop 2 mode |
 | `sensor-integration` | `skills/sensor-patterns/SKILL.md`, Pattern 5 | The pressure correction is too large by a factor of 1,000 at full scale |
