@@ -1,7 +1,7 @@
 {
   "name": "libre-embed-hooks",
-  "version": "1.0.0",
-  "description": "Optional safety hooks for firmware work: confirm before flash, erase, and secret-file operations, detect embedded projects at session start, and flag empty files after edits.",
+  "version": "1.1.0",
+  "description": "Optional safety hooks for firmware work: block option-byte, read-protection, and mass-erase commands, confirm before flash, reset, and secret-file operations, detect embedded projects at session start, and flag empty files after edits.",
   "author": {
     "name": "Diego Bodart",
     "url": "https://github.com/HermeticOrmus"

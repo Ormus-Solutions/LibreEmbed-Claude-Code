@@ -1,6 +1,6 @@
 {
   "name": "debug-trace",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "On-target debugging for Cortex-M: SWD and JTAG probes, HardFault decoding, GDB, ITM and SWO trace, and DWT timing.",
   "author": {
     "name": "Diego Bodart",

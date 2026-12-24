@@ -1,6 +1,6 @@
 {
   "name": "memory-management",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Deterministic firmware memory: static allocation, memory pools, FreeRTOS heaps, stack sizing, and MPU protection.",
   "author": {
     "name": "Diego Bodart",

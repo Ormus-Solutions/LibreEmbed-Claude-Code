@@ -1,0 +1,19 @@
+{
+  "name": "firmware-reference",
+  "version": "1.0.0",
+  "description": "Firmware reference skills: GNU ld linker scripts for Cortex-M, and a method for checking facts in datasheets and reference manuals.",
+  "author": {
+    "name": "lucvt001",
+    "url": "https://github.com/lucvt001"
+  },
+  "homepage": "https://github.com/lucvt001/LibreEmbed-Claude-Code",
+  "repository": "https://github.com/lucvt001/LibreEmbed-Claude-Code",
+  "license": "MIT",
+  "keywords": [
+    "embedded",
+    "linker-script",
+    "datasheet",
+    "stm32",
+    "firmware"
+  ]
+}

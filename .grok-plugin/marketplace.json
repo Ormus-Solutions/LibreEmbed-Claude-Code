@@ -33,14 +33,14 @@
     {
       "name": "communication-buses",
       "description": "I2C, SPI, UART, CAN, and USB drivers with DMA strategy, error recovery, bit timing math, and MCU peripheral quirks.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "developer-tools",
       "source": "./plugins/communication-buses"
     },
     {
       "name": "debug-trace",
       "description": "On-target debugging for Cortex-M: SWD and JTAG probes, HardFault decoding, GDB, ITM and SWO trace, and DWT timing.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "developer-tools",
       "source": "./plugins/debug-trace"
     },
@@ -82,7 +82,7 @@
     {
       "name": "memory-management",
       "description": "Deterministic firmware memory: static allocation, memory pools, FreeRTOS heaps, stack sizing, and MPU protection.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "developer-tools",
       "source": "./plugins/memory-management"
     },
@@ -96,7 +96,7 @@
     {
       "name": "rtos-patterns",
       "description": "FreeRTOS and Zephyr firmware design: task graphs, IPC sizing, priority inversion, watchdogs, and stack sizing.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "developer-tools",
       "source": "./plugins/rtos-patterns"
     },
@@ -115,9 +115,16 @@
       "source": "./plugins/sensor-integration"
     },
     {
-      "name": "libre-embed-hooks",
-      "description": "Optional safety hooks for firmware work: confirm before flash, erase, and secret-file operations, detect embedded projects at session start, and flag empty files after edits.",
+      "name": "firmware-reference",
+      "description": "Firmware reference skills: GNU ld linker scripts for Cortex-M, and a method for checking facts in datasheets and reference manuals.",
       "version": "1.0.0",
+      "category": "developer-tools",
+      "source": "./plugins/firmware-reference"
+    },
+    {
+      "name": "libre-embed-hooks",
+      "description": "Optional safety hooks for firmware work: block option-byte, read-protection, and mass-erase commands, confirm before flash, reset, and secret-file operations, detect embedded projects at session start, and flag empty files after edits.",
+      "version": "1.1.0",
       "category": "developer-tools",
       "source": "./plugins/libre-embed-hooks"
     }

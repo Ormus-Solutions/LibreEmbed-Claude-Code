@@ -1,20 +1,19 @@
 ---
 name: datasheet-and-refmanual-reading
-description: Datasheet and reference manual reading skill for embedded engineers. Use when extracting pinouts, electrical limits, register maps, clock trees, or timing from MCU documentation. Activates on queries about reading STM32 RM, extracting register bits, finding errata, or navigating reference manual sections.
+description: A method for finding and checking facts in MCU datasheets, reference manuals, and errata sheets. Use when looking up pins, electrical limits, register bits, clock trees, or timing for a specific part, when a register behaves unexpectedly, or before relying on a hardware fact from memory or from example code.
 ---
 
 # Datasheet and Reference Manual Reading
 
 ## Purpose
 
-Teach agents a systematic methodology for reading MCU datasheets and reference manuals: which sections matter for firmware, how to cross-reference pin tables with register maps, and how to avoid documentation pitfalls (errata, footnotes, conditional fields). **Not merged** with `skills/baremetal/peripherals-from-datasheet` — this skill covers **how to read docs**; that skill covers **how to write drivers** from them.
+Teach agents a systematic methodology for reading MCU datasheets and reference manuals: which sections matter for firmware, how to cross-reference pin tables with register maps, and how to avoid documentation pitfalls (errata, footnotes, conditional fields).
 
 ## Triggers
 
 - Starting driver work on unfamiliar silicon
 - Resolving ambiguous register bit behavior
 - Verifying electrical and timing constraints before PCB/firmware sign-off
-- Complementing `skills/baremetal/peripherals-from-datasheet` (implementation focus)
 - Answering "where in the RM do I find X?"
 
 ## Workflow
@@ -86,11 +85,13 @@ Symptom matches errata?
 └── No  → verify silicon revision (DBGMCU_IDCODE / UID)
 ```
 
-### 7. Agent usage
+### 7. Record where each fact came from
 
-```text
-/datasheet-and-refmanual-reading Find STM32F4 USART baud rate formula and required clock source
-```
+- Name the document, its revision, and the section or table beside the constant or register write.
+- Example code written for another family is not evidence. Similar STM32 families differ in register names,
+  bit positions, DMA routing, and flash layout.
+- The vendor's device header confirms that a register or bit exists on a part. It does not say how it behaves.
+- If the document is not available, say the fact is unverified. Do not fill the gap from memory.
 
 ## Common Problems
 
@@ -103,7 +104,5 @@ Symptom matches errata?
 
 ## Related skills
 
-- `skills/baremetal/peripherals-from-datasheet` — driver implementation workflow
-- `skills/baremetal/mmio-and-bit-manipulation` — safe register access
-- `skills/baremetal/gpio-baremetal` — pin mux from RM tables
-- `skills/kernel-dev/device-tree` — bindings mirror RM capabilities for Linux
+- `communication-buses`: bus drivers built from these facts
+- `linker-scripts`: turning the memory map into a linker script

@@ -2,6 +2,27 @@
 
 All notable changes to LibreEmbed-Claude-Code.
 
+## [Unreleased] - lucvt001 fork
+
+Changes in this fork for STM32G4 and FreeRTOS work. Every upstream plugin is kept.
+
+### Added
+
+- `firmware-reference`, a plugin with two skills adapted from low-level-dev-skills: `linker-scripts` and `datasheet-and-refmanual-reading`.
+- `KNOWN_ISSUES.md`, the problems found in plugins this fork does not install.
+- A decision-table test for the safety hook, run by `scripts/check.sh`.
+
+### Changed
+
+- `libre-embed-hooks` blocks option-byte writes, read-protection changes, and mass erase; also asks before reset, halt, and CMake flash targets; needs Python 3 for the safety check; and asks when it cannot run.
+
+### Fixed
+
+- `communication-buses`: UART DMA reception restarts after an error, SPI DMA handles start failure and timeout, the 8-bit SPI receive threshold is explained, STM32F4-only code is labelled, and the STM32G4 FDCAN filter numbers are correct.
+- `rtos-patterns`: queues, semaphores, and event groups are created before the scheduler starts, and interrupt stack is no longer counted in every task.
+- `memory-management`: no longer includes `heap_5.h`, which does not exist.
+- `debug-trace`: correct method for locating an imprecise bus fault.
+
 ## [1.1.0] - 2026-09-30
 
 ### Added

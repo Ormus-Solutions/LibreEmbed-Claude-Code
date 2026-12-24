@@ -12,7 +12,9 @@ Source: <https://sourceware.org/binutils/docs/ld/Scripts.html>
 ## Complete STM32 Example
 
 ```ld
-/* STM32F407 — 1MB Flash, 192KB RAM (128KB + 64KB CCM) */
+/* STM32F407 — 1MB Flash, 192KB RAM (128KB + 64KB CCM).
+   Do not copy the MEMORY block to a G4: there the CCM SRAM is also part of the
+   128KB at 0x20000000. See section 8 of SKILL.md. */
 
 ENTRY(Reset_Handler)
 

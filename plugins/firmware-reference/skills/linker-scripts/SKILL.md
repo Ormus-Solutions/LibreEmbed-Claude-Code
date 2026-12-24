@@ -1,6 +1,6 @@
 ---
 name: linker-scripts
-description: Linker script skill for embedded bare-metal targets. Use when writing or modifying GNU ld linker scripts, placing code and data in specific flash or RAM regions, understanding VMA vs LMA, configuring startup .bss/.data initialization, using MEMORY and SECTIONS commands, or debugging linker errors about regions. Activates on queries about linker scripts, MEMORY command, SECTIONS command, .bss init, VMA vs LMA, weak symbols, or placing functions in specific memory regions.
+description: GNU ld linker scripts for Cortex-M firmware, including the STM32G473/G474 memory map. Use when writing or changing a linker script, placing code or data in a specific flash or RAM region, reserving flash for a bootloader, working out load and run addresses, or fixing region overflow and overlap errors.
 ---
 
 # Linker Scripts
@@ -30,7 +30,7 @@ ENTRY(Reset_Handler)            /* entry point symbol */
 MEMORY
 {
     FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 512K
-    RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 128K
+    RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 128K   /* set both for your exact part; G4: section 8 */
 }
 
 SECTIONS
@@ -270,11 +270,46 @@ arm-none-eabi-objdump -h firmware.elf
 arm-none-eabi-readelf -S firmware.elf | grep -A2 "\.data"
 ```
 
+### 8. STM32G473/G474 memory map
+
+| Memory | Address | Size | Notes |
+|---|---|---|---|
+| Flash | `0x08000000` | 128, 256 or 512 KB | Set by the size letter in the part number: B, C, E |
+| SRAM1 | `0x20000000` | 80 KB | |
+| SRAM2 | `0x20014000` | 16 KB | |
+| CCM SRAM | `0x10000000` | 32 KB | Can hold code. Also visible at `0x20018000`, right after SRAM2 |
+
+Sources: `stm32g473xx.h` and `stm32g474xx.h` (base addresses and sizes); ST AN4296 (CCM SRAM alias).
+
+- **Choose one view of the CCM SRAM.** ST's own G474 script uses a single 128 KB `RAM` region, which
+  already includes the CCM through its alias. If you add a `CCMRAM` region at `0x10000000`, shorten
+  `RAM` to 96 KB. Otherwise two variables can share the same memory with no linker error.
+- **DMA cannot use the `0x10000000` address.** Keep DMA buffers in SRAM1 or SRAM2.
+- **The vector table needs 512-byte alignment.** The G474 has 16 system and 102 device vectors, 472 bytes
+  in all, and `VTOR` needs the next power of two.
+- **Flash pages** are 2 KB in dual-bank mode and 4 KB in single-bank mode (`stm32g4xx_hal_flash.h`).
+  Start each separately erased area on a 4 KB boundary so it is valid in both.
+- **On 256 KB parts, check the bank 2 start address in RM0440** before placing anything there. Do not assume
+  it follows bank 1 directly.
+
+Reserving the first 32 KB for a bootloader on a 512 KB part:
+
+```ld
+MEMORY
+{
+    /* The bootloader's own script uses ORIGIN = 0x08000000, LENGTH = 32K */
+    FLASH (rx)  : ORIGIN = 0x08008000, LENGTH = 512K - 32K
+    RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 128K
+}
+```
+
+The application must also set `SCB->VTOR = 0x08008000` before it enables interrupts. An image header placed
+in front of the vectors must be padded to 512 bytes, or stored elsewhere.
+
 For linker script anatomy details, see [references/linker-script-anatomy.md](references/linker-script-anatomy.md).
 
 ## Related skills
 
-- Use `skills/embedded/openocd-jtag` for flashing to addresses defined in linker script
-- Use `skills/embedded/freertos` for FreeRTOS heap placement in specific RAM regions
-- Use `skills/binaries/linkers-lto` for linker LTO and symbol flags
-- Use `skills/binaries/elf-inspection` to inspect section sizes and addresses
+- `memory-management`: FreeRTOS heap placement, stack sizing, and memory budgets
+- `debug-trace`: finding a fault address in the map file
+- `datasheet-and-refmanual-reading`: confirming the memory map of another part
