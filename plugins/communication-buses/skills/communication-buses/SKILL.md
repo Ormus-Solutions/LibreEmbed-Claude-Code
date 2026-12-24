@@ -149,7 +149,9 @@ typedef struct {
     uint16_t tail;
 } ringbuf_t;
 
-// ISR
+// ISR (STM32F4 registers). STM32G4, L4, H7 and other newer parts have ISR and RDR
+// in place of SR and DR, and an overrun is cleared by writing USART_ICR_ORECF to
+// ICR. Reading the data register does not clear it there, so the ISR would re-enter.
 void USART2_IRQHandler(void) {
     if (USART2->SR & USART_SR_RXNE) {
         uint8_t byte = USART2->DR;
@@ -204,7 +206,7 @@ For 500 kbps on 42 MHz APB clock:
 
 ### Filter banks
 
-For STM32 bxCAN:
+For STM32 bxCAN (F4 and similar; not FDCAN parts such as the G4):
 - 14 filter banks per CAN peripheral
 - Each bank: 16-bit list mode (4 IDs) OR 16-bit mask mode (2 ID/mask pairs) OR 32-bit list (2 IDs) OR 32-bit mask (1 ID/mask)
 
@@ -433,7 +435,11 @@ uint8_t uart_read_byte(void) {
 }
 ```
 
-### CAN Transmit and Receive
+### CAN Transmit and Receive (bxCAN: STM32F4 and similar)
+
+STM32G4, H7 and other parts with FDCAN do not have the `HAL_CAN_*` driver. They use
+`HAL_FDCAN_*`, with different handles, filters, and interrupts. Do not port this code by
+renaming the calls.
 
 ```c
 /* Transmit CAN frame */

@@ -126,7 +126,8 @@ For 1 Mbps on 48 MHz peripheral clock:
 **Filter banks**:
 
 - 16-bit mask + 16-bit ID, or 32-bit mask + 32-bit ID per bank
-- STM32 bxCAN has 14 banks; STM32 FDCAN has 128 banks
+- STM32 bxCAN has 14 banks
+- STM32 FDCAN uses filter elements, not banks, and the number depends on the family. Each STM32G4 FDCAN has 28 standard and 8 extended filters, and two RX FIFOs only 3 messages deep (`SRAMCAN_*_NBR` in `stm32g4xx_hal_fdcan.c`), so drain them from the interrupt
 - Configure for the message IDs you actually consume; the rest are dropped at the controller
 
 **Error states**:
@@ -139,7 +140,7 @@ For 1 Mbps on 48 MHz peripheral clock:
 **Common quirks**:
 
 - STM32 bxCAN uses a shared SRAM (CAN1 + CAN2 share filter banks)
-- STM32 FDCAN has separate dedicated SRAM that must be initialized
+- STM32 FDCAN keeps its filters and FIFOs in a dedicated message RAM. The layout is configurable on the H7 and fixed on the G4
 - nRF52 has no CAN peripheral — use external MCP2515 over SPI
 
 ### USB
@@ -324,7 +325,8 @@ Flow control: RTS/CTS hardware flow control for high-speed UART (>1Mbit). RTS = 
 - CAN FD: up to 8 Mbit/s data phase, up to 64 bytes per frame, separate arbitration and data bit rates.
 
 ```c
-/* STM32 HAL: configure 500kbit/s CAN1 on APB1 at 42MHz
+/* STM32F4 bxCAN HAL (FDCAN parts such as the G4 use HAL_FDCAN_* instead):
+   configure 500kbit/s CAN1 on APB1 at 42MHz
    HAL Prescaler is the divider itself (BRP register = Prescaler - 1)
    TQ = 6 / 42MHz = ~142.9ns
    Nominal: 1 sync + 11 tseg1 + 2 tseg2 = 14 TQ = 2000ns = 500kbit/s
