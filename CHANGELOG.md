@@ -15,18 +15,18 @@ All notable changes to LibreEmbed-Claude-Code.
 
 - README.md and README.zh-CN.md write each plugin command as `/<plugin>:<command>` and name the 16 entries of the marketplace: the 15 domain plugins and `libre-embed-hooks` ([#24](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/24)).
 - The first screen of README.md says what you get and shows the install lines for Claude Code and Grok Build and the first prompt ([#21](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/21)).
-- CONTRIBUTING.md, `scripts/check.sh` and the verify skill name `bash scripts/check.sh` where they said hosted CI runs the checks ([#18](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/18)).
+- CONTRIBUTING.md, `scripts/check.sh` and the verify skill say `scripts/check.sh` runs the checks, locally before a pull request, where they said hosted CI runs them ([#18](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/18)).
 
 ### Removed
 
-- The hosted CI workflows. The checks run locally with `bash scripts/check.sh` ([#12](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/12)).
+- The hosted CI workflow `.github/workflows/check.yml`. The checks run locally with `bash scripts/check.sh` ([#12](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/12)).
 - Coverage claims in README.md, README.zh-CN.md and QUICK_START.md that no agent, command or skill file backs, for example ThreadX, MSP430 and Allan variance ([#20](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/20)).
 
 ### Fixed
 
-- The 15 plugin READMEs show usage examples with the namespaced command and actions the command takes; 12 of them showed `analyze` and `generate --context` actions that no command takes ([#14](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/14)).
-- README.md and README.zh-CN.md name ESP32 parts as Xtensa and RISC-V, not ARM Cortex-M ([#13](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/13)).
-- README.md and README.zh-CN.md say the fifteen plugins add about 3k always-on tokens (they said 4.7k) and name the LSM6DSO as the sensor of the QUICK_START walkthrough ([#17](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/17)).
+- The 15 plugin READMEs show usage examples with the namespaced command and actions the command takes; 12 of them showed a `generate --context` action that no command takes ([#14](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/14)).
+- README.md and README.zh-CN.md list ESP32 as its own family with Xtensa cores, not among the ARM Cortex-M families ([#13](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/13)).
+- README.md and README.zh-CN.md say the fifteen plugins add about 3k tokens of plugin descriptions to every session (they said 4.7k) and name the LSM6DSO as the sensor of the QUICK_START walkthrough ([#17](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/17)).
 
 ## [1.1.0] - 2026-09-30
 
