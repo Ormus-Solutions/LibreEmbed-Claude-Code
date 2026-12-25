@@ -26,6 +26,7 @@ against RM0440 Rev 9, the data sheets, errata ES0430 Rev 10 and HAL driver 1.2.7
 
 **Write, build and test without asking.** Ask only when the answer changes the code and the project does not give it, as set out in
 the `stm32g4` skill under "When to ask". Never guess a value that can damage hardware or move an actuator.
+**The PCB is fixed** until its next version: work within the board as built, as that skill describes.
 
 **Two things that can damage hardware or a chip:**
 

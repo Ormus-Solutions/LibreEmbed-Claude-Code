@@ -118,7 +118,9 @@ TOOLS = [
     ("mcp__stm32__lock_chip", {}, "deny"),
     ("mcp__stm32__erase_stm32", {}, "deny"),
     ("mcp__stm32__flash_firmware", {}, "ask"),
-    ("mcp__files__delete_file", {}, "ask"),
+    ("mcp__files__delete_file", {}, None),
+    ("mcp__kicad__delete_trace", {}, None),
+    ("mcp__kicad__remove_hierarchical_sheet", {}, None),
     ("mcp__docs__search", {}, None),
 ]
 

@@ -35,6 +35,17 @@ More detail for G473 and G474, with code that compiles:
 **Do not apply this file to another STM32 family.** For other parts, look the same facts up in their own
 device header and reference manual.
 
+## The PCB is fixed
+
+These skills cover firmware only. **Take the board as built.** It does not change until its next version.
+
+- Read the schematic, netlist or pin list to learn the pins, parts, pull resistors and power. Never edit the PCB project.
+- Solve a problem within the board: another pin function that is already wired, timing, a lower bit rate, filtering, a software limit.
+  Do not offer a new part, a wire or a layout change as the fix.
+- If firmware cannot solve it, say so plainly: what does not work, the best workaround and the risk that stays. Put the hardware change
+  in one line under "For the next PCB version" in the summary, and go on with the workaround.
+- If that risk can damage hardware or move an actuator, disable that function in firmware and tell the person.
+
 ## When to ask
 
 **Write, build, test and fix without asking.** Do not ask for a go-ahead, for approval of a plan, or whether to continue.

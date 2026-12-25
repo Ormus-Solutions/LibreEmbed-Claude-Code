@@ -4,7 +4,8 @@
 Prints a "deny" decision for STM32 operations that can permanently change or wipe
 a chip: option-byte writes, read-protection changes, and mass erase.
 Prints an "ask" decision for anything else that flashes, erases, resets or halts a
-target, for files that may hold secrets, and for tools with destructive names.
+target, and for files that may hold secrets. It covers firmware work only: tools for
+other jobs, such as PCB design, are none of its business.
 Prints nothing when no check matches. Standard library only, Python 3.8+.
 
 This reads command text, not behaviour: a script can hide a flash command. Give
@@ -75,7 +76,6 @@ DRY_RUN = (r"(?:(?:python3?|py(?: -3)?)(?:\.exe)? )?(?:[\w.:-]*[/\\])*flash_dfu\
 
 DENY_TOOL = r"option_?bytes?|lock_?chip|mass_?erase|chip_?erase|erase_?stm32|read_?(?:un)?protect"
 ASK_MCP = r"flash|erase|halt|reset"
-ASK_TOOL = r"delete|remove|drop|destroy|force"
 
 
 def split_commands(text):
@@ -190,8 +190,6 @@ def decide(data):
         found = check_file(tool, str(target))
         if found:
             return found
-    if re.search(ASK_TOOL, tool, I):
-        return "ask", "LibreEmbed: the tool name %s suggests a destructive operation. Confirm before it runs." % tool
     return None
 
 

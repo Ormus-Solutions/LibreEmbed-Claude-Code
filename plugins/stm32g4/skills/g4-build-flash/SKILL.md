@@ -38,6 +38,7 @@ Installing the tools is in `TOOLCHAIN_SETUP.md` in this plugin's repository, lin
 
 **Write, build and test without asking.** Ask only when the answer changes the code and the project does not give it, as set out in
 the `stm32g4` skill under "When to ask". Never guess a value that can damage hardware or move an actuator.
+**The PCB is fixed** until its next version: work within the board as built, as that skill describes.
 
 **Never write option bytes, change read protection or mass erase**, with any tool. If a board needs that, stop and tell the person.
 
@@ -126,8 +127,8 @@ python3 tools/flash_dfu.py build/release/firmware.bin --part G474xE --keep-out 0
 - It uses `dfu-util`, or STM32CubeProgrammer with `--backend cubeprog`. It passes no other options through, and refuses
   option bytes, read protection, mass erase, addresses outside main flash, and images linked for another address.
 - `dfu-util` erases only the pages the image covers. It does not check that a whole image fits in one bank; the script does.
-- It does not start the firmware unless asked with `--start`. **Pins float while the bootloader runs and during a reset**, so make
-  actuators safe in hardware first.
+- It does not start the firmware unless asked with `--start`. **Pins float while the bootloader runs and during a reset**, so the
+  person disconnects or powers down the actuators first, unless the board itself holds them safe.
 - For a 256 KB part, `--dbank` must match the chip. The script cannot read it.
 
 ## Logs over USB CDC

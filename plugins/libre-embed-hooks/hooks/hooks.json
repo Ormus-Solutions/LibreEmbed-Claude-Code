@@ -1,5 +1,5 @@
 {
-  "description": "LibreEmbed safety hooks: embedded project context at session start, a confirmation before flash, erase, reset, secret-file, and destructive operations, a block on option-byte, read-protection, and mass-erase commands, and a check for empty files after edits.",
+  "description": "LibreEmbed safety hooks: embedded project context at session start, a confirmation before flash, erase, reset, and secret-file operations, a block on option-byte, read-protection, and mass-erase commands, and a check for empty files after edits.",
   "hooks": {
     "SessionStart": [
       {

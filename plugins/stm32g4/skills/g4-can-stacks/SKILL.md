@@ -26,6 +26,7 @@ basics are in `communication-buses`, task rules in `rtos-patterns`, bootloader p
 
 **Write, build and test without asking.** Ask only when the answer changes the code and the project does not give it, as set out in
 the `stm32g4` skill under "When to ask". Never guess a value that can damage hardware or move an actuator.
+**The PCB is fixed** until its next version: work within the board as built, as that skill describes.
 
 | Need | File |
 |---|---|
@@ -119,8 +120,9 @@ What the stack expects from the driver (`301/CO_driver.h`), and how the port doe
 3. **After a timeout, require neutral first**, so an actuator does not jump back to its old command.
 4. **Bus-off, NMT stop and heartbeat loss** call `gate_trip()` at once.
 5. Check range and sequence before use. A CAN CRC does not show that the sender is healthy.
-6. **The safe state must also hold without software:** during reset, a crash, the ROM bootloader and flashing, pins float. That
-   needs pull resistors or a hardware enable.
+6. **The safe state must also hold without software:** during reset, a crash, the ROM bootloader and flashing, pins float. Only
+   pull resistors or a hardware enable can do that. Check in the schematic whether this board has them. If not, report the risk: firmware
+   cannot remove it, so the actuators must be unpowered while flashing.
 
 ```c
 #include "command_gate.h"

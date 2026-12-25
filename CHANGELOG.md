@@ -18,6 +18,8 @@ Changes in this fork for STM32G4 and FreeRTOS work. Every upstream plugin is kep
 ### Changed
 
 - `stm32g4`: the skills write, build and test without asking, and ask only about choices that change the code. Edits and build commands are pre-approved, with a settings example to keep that for a project.
+- `stm32g4`: the skills take the PCB as fixed until its next version. Problems are solved in firmware, and hardware changes are only noted for that version.
+- `libre-embed-hooks`: no longer asks because a tool's name contains delete, remove, drop, destroy or force. That also caught PCB design tools.
 - `libre-embed-hooks`: no longer asks before `flash_dfu.py --dry-run`, and the session-start line no longer asks Claude to confirm what the project files already say.
 - `libre-embed-hooks` blocks option-byte writes, read-protection changes, and mass erase; also asks before reset, halt, and CMake flash targets; needs Python 3 for the safety check; and asks when it cannot run.
 
