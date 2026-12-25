@@ -60,7 +60,7 @@ LibreEmbed-Claude-Code/
 ├── plugins/                # 15 个插件（每个嵌入式子领域一个），外加 libre-embed-hooks
 │   ├── arm-cortex-m        # ARM Cortex-M0/M3/M4/M7/M33 编程
 │   ├── bare-metal          # 寄存器操作、链接脚本、最小运行时
-│   ├── bootloader-design   # Bootloader 架构、安全启动、A/B 分区
+│   ├── bootloader-design   # Bootloader 架构、安全启动
 │   ├── communication-buses # I2C、SPI、UART、CAN、USB 协议与驱动
 │   ├── debug-trace         # JTAG、SWD、ITM、ETM、printf 调试、逻辑分析仪
 │   ├── embedded-linux      # Yocto、Buildroot、设备树、内核模块
@@ -69,7 +69,7 @@ LibreEmbed-Claude-Code/
 │   ├── fpga-integration    # MCU+FPGA 集成、软核、HDL 基础
 │   ├── iot-protocols       # MQTT、CoAP、LwM2M、BLE、LoRaWAN、Zigbee、Thread
 │   ├── memory-management   # 静态分配、内存池、栈/堆分析
-│   ├── power-management    # 睡眠模式、功耗预算、能量采集
+│   ├── power-management    # 睡眠模式、功耗预算
 │   ├── rtos-patterns       # FreeRTOS、Zephyr、任务设计、IPC、优先级反转
 │   ├── safety-critical     # IEC 61508、DO-178C、MISRA C、认证模式
 │   ├── sensor-integration  # 驱动 bring-up、标定、滤波、融合
@@ -89,17 +89,17 @@ LibreEmbed-Claude-Code/
 
 | 插件 | 代理 / 命令 | 功能 |
 |---|---|---|
-| **arm-cortex-m** | `cortex-m-engineer` / `/cortex-m` | CMSIS、HAL 与 LL 对比、启动代码、向量表、MPU 配置、与 Cortex-A 交界处的 MMU。覆盖 ARM Cortex-M0+/M3/M4/M7/M33。 |
+| **arm-cortex-m** | `cortex-m-engineer` / `/cortex-m` | CMSIS、HAL 与 LL 对比、启动代码、向量表、MPU 配置。覆盖 ARM Cortex-M0+/M3/M4/M7/M33。 |
 | **bare-metal** | `bare-metal-engineer` / `/bare-metal` | 寄存器级编程、链接脚本、最小运行时（不依赖 libc）、嵌入式 C++、freestanding 构建。 |
-| **memory-management** | `memory-engineer` / `/memory` | 静态分配策略、内存池、借助 GCC `-fstack-usage` 做栈分析、无堆设计、内存碎片模式。 |
-| **power-management** | `power-engineer` / `/power` | 睡眠模式（run / sleep / stop / standby）、外设时钟门控、唤醒源、功耗预算、能量采集设计。 |
+| **memory-management** | `memory-engineer` / `/memory` | 静态分配策略、内存池、栈分析、无堆设计、内存碎片模式。 |
+| **power-management** | `power-engineer` / `/power` | 睡眠模式（run / sleep / stop / standby）、外设时钟门控、唤醒源、功耗预算。 |
 
 ### 通信与 I/O
 
 | 插件 | 代理 / 命令 | 功能 |
 |---|---|---|
 | **communication-buses** | `bus-driver-engineer` / `/comm-bus` | I2C（主/从、时钟延展、多主机）、SPI（模式、DMA、片选处理）、UART（DMA、环形缓冲区、流控）、CAN（帧格式、过滤器、错误状态）、USB CDC/HID。 |
-| **sensor-integration** | `sensor-engineer` / `/sensor` | 传感器驱动 bring-up、出厂标定、Allan 方差、互补滤波与卡尔曼滤波、传感器融合（IMU + 磁力计 + GPS）。 |
+| **sensor-integration** | `sensor-engineer` / `/sensor` | 传感器驱动 bring-up、出厂标定、互补滤波与卡尔曼滤波、传感器融合（IMU + 磁力计）。 |
 | **iot-protocols** | `iot-protocol-engineer` / `/iot` | MQTT（QoS 等级、保留消息、LWT）、CoAP、LwM2M 设备管理、BLE GATT、LoRaWAN Class A/B/C、Zigbee、Thread。 |
 
 ### 运行时与系统
@@ -107,23 +107,23 @@ LibreEmbed-Claude-Code/
 | 插件 | 代理 / 命令 | 功能 |
 |---|---|---|
 | **rtos-patterns** | `rtos-engineer` / `/rtos` | FreeRTOS 与 Zephyr 任务设计、IPC 原语（队列、互斥锁、信号量、事件组）、优先级反转与优先级继承、看门狗模式、延迟中断处理。 |
-| **embedded-linux** | `embedded-linux-engineer` / `/embedded-linux` | Yocto 与 Buildroot、设备树编写、内核模块模式、init 系统（systemd、OpenRC 与 BusyBox init 的对比）、用户态驱动模式。 |
-| **bootloader-design** | `bootloader-engineer` / `/bootloader` | 一级与二级 Bootloader、安全启动链、签名校验、A/B 分区设计、故障安全回滚、与 ROM Bootloader 的交互。 |
-| **firmware-update** | `fota-engineer` / `/firmware-update` | OTA 升级协议、双 bank Flash、差分升级（bsdiff/Heatshrink）、版本协商、防回滚、强制厂商签名。 |
+| **embedded-linux** | `embedded-linux-engineer` / `/embedded-linux` | Yocto 与 Buildroot、设备树编写、内核模块模式、init 系统（systemd 与 BusyBox init 的对比）、用户态驱动模式。 |
+| **bootloader-design** | `bootloader-engineer` / `/bootloader` | 安全启动链、签名校验、故障安全回滚、与 ROM Bootloader 的交互。 |
+| **firmware-update** | `fota-engineer` / `/firmware-update` | OTA 升级协议、双 bank Flash、差分升级（bsdiff）、版本协商、防回滚、强制厂商签名。 |
 
 ### 软硬件集成
 
 | 插件 | 代理 / 命令 | 功能 |
 |---|---|---|
-| **fpga-integration** | `fpga-engineer` / `/fpga` | MCU + FPGA 设计、AXI 总线集成、软核 CPU（FPGA 上的 RISC-V）、跨越软硬件边界的 DMA、面向嵌入式开发者的 HDL 基础。 |
+| **fpga-integration** | `fpga-engineer` / `/fpga` | MCU + FPGA 设计、AXI 总线集成、软核 CPU（FPGA 上的 RISC-V）、面向嵌入式开发者的 HDL 基础。 |
 | **debug-trace** | `debug-engineer` / `/debug-embedded` | JTAG 与 SWD 配置、OpenOCD 与 pyOCD、ITM（Instrumentation Trace Macrocell）、ETM（Embedded Trace Macrocell）、通过 SWO 输出 printf、逻辑分析仪抓取、示波器与逻辑分析仪的取舍。 |
 
 ### 质量与合规
 
 | 插件 | 代理 / 命令 | 功能 |
 |---|---|---|
-| **embedded-testing** | `embedded-test-engineer` / `/embedded-test` | 目标板上的单元测试（Unity、CMocka、Ceedling）、硬件在环（HIL）测试台、硬件外设 mock、黄金镜像回归测试、嵌入式 CI。 |
-| **safety-critical** | `safety-engineer` / `/safety` | IEC 61508 SIL 等级、DO-178C 航空、ISO 26262 汽车、MISRA C 合规、形式化验证基础、免干扰（freedom from interference）。 |
+| **embedded-testing** | `embedded-test-engineer` / `/embedded-test` | 目标板上的单元测试（Unity、CMock、Ceedling）、硬件在环（HIL）测试台、硬件外设 mock、黄金镜像回归测试。 |
+| **safety-critical** | `safety-engineer` / `/safety` | IEC 61508 SIL 等级、DO-178C 航空、ISO 26262 汽车、MISRA C 合规、形式化验证基础。 |
 
 ### 可选安全钩子
 
@@ -233,11 +233,11 @@ cd ~/projects/LibreEmbed-Claude-Code
 
 - **Claude Code**：支持插件市场（`/plugin`）的版本；本次发布已在 Claude Code 2.1.285 上验证。`setup.sh` 和钩子插件还需要 `jq`。
 - **Grok Build**：`grok` 1.0.44 可以校验并安装全部 16 个插件。钩子插件尚未在真实的 Grok 会话中验证。
-- **工具链**：GCC ARM（任何较新版本）、带嵌入式目标的 Clang/LLVM、Zephyr SDK、ESP-IDF、STM32CubeIDE、Microchip XC32、Renesas e² studio
-- **覆盖的 MCU 系列**：ARM Cortex-M0/M0+/M3/M4/M7/M33（STM32、NXP LPC + Kinetis + i.MX RT、Nordic nRF、Microchip SAM、RP2040、Renesas RA），采用 Xtensa 内核（ESP32、ESP32-S2、ESP32-S3）或 RISC-V 内核（ESP32-C 和 ESP32-H 系列）的乐鑫 ESP32，MSP430（少量），AVR（少量）
-- **RTOS 覆盖**：FreeRTOS（深入）、Zephyr（深入）、ThreadX（中等）、RT-Thread（少量）
+- **工具链**：GCC ARM（任何较新版本）、ESP-IDF、STM32CubeIDE
+- **覆盖的 MCU 系列**：ARM Cortex-M0/M0+/M3/M4/M7/M33（STM32、NXP LPC + i.MX RT、Nordic nRF、Microchip SAM、RP2040），采用 Xtensa 内核（ESP32、ESP32-S2、ESP32-S3）或 RISC-V 内核（ESP32-H2）的乐鑫 ESP32
+- **RTOS 覆盖**：FreeRTOS（深入）、Zephyr（深入）
 - **构建系统**：Make、CMake、PlatformIO、Zephyr west、ESP-IDF idf.py
-- **调试器**：SEGGER J-Link（推荐）、ST-Link、CMSIS-DAP、Black Magic Probe、JLink-OB
+- **调试器**：SEGGER J-Link（推荐）、ST-Link、CMSIS-DAP
 - **操作系统**：开发主机使用 Linux / macOS（Windows 也能用，推荐 WSL2）
 
 LibreEmbed 不会回传任何数据，除了工具链本身需要的账号之外，不要求任何厂商账号。

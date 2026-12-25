@@ -16,7 +16,7 @@ Twenty minutes from clone to "blinky on a real MCU with Claude Code helping."
 - A target MCU board — STM32F4 Discovery, Nucleo, or any ARM Cortex-M with SWD broken out
 - Claude Code installed
 
-If you don't have hardware yet: an STM32 Nucleo-64 board (any flavor) is ~$15, has an embedded ST-Link, and works out of the box with the plugins. The `/cortex-m` agent is tuned for the Nucleo family.
+If you don't have hardware yet: an STM32 Nucleo-64 board (any flavor) is ~$15, has an embedded ST-Link, and works out of the box with the plugins.
 
 ## 1. Clone + install
 
