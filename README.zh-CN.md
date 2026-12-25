@@ -122,7 +122,7 @@ LibreEmbed-Claude-Code/
 
 | 插件 | 代理 / 命令 | 功能 |
 |---|---|---|
-| **embedded-testing** | `embedded-test-engineer` / `/embedded-test` | 目标板上的单元测试（Unity、CMock、Ceedling）、硬件在环（HIL）测试台、硬件外设 mock、黄金镜像回归测试。 |
+| **embedded-testing** | `embedded-test-engineer` / `/embedded-test` | 目标板上的单元测试（Unity、CMock、Ceedling）、硬件在环（HIL）测试台、硬件外设 mock。 |
 | **safety-critical** | `safety-engineer` / `/safety` | IEC 61508 SIL 等级、DO-178C 航空、ISO 26262 汽车、MISRA C 合规、形式化验证基础。 |
 
 ### 可选安全钩子

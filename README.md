@@ -122,7 +122,7 @@ Each plugin ships an **agent** (specialist persona with deep domain knowledge), 
 
 | Plugin | Agent / Command | What it does |
 |---|---|---|
-| **embedded-testing** | `embedded-test-engineer` / `/embedded-test` | On-target unit tests (Unity, CMock, Ceedling), Hardware-in-the-Loop (HIL) test rigs, hardware peripheral mocks, golden-image regression. |
+| **embedded-testing** | `embedded-test-engineer` / `/embedded-test` | On-target unit tests (Unity, CMock, Ceedling), Hardware-in-the-Loop (HIL) test rigs, hardware peripheral mocks. |
 | **safety-critical** | `safety-engineer` / `/safety` | IEC 61508 SIL levels, DO-178C aviation, ISO 26262 automotive, MISRA C compliance, formal verification basics. |
 
 ### Optional safety hooks
