@@ -57,4 +57,7 @@ else
 fi
 grok plugin list
 
+step "Hooks: libre-embed-hooks asks before flash, erase and secret files"
+bash scripts/test-hooks.sh
+
 printf '\ncheck.sh: every check passed\n'
