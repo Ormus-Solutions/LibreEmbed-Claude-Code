@@ -1,5 +1,7 @@
 # Beginner — your first MCU project with Claude Code
 
+English | [简体中文](beginner.zh-CN.md)
+
 You've programmed C. Maybe you've blinked an LED on Arduino. You want to graduate to a real MCU with a GCC toolchain, a hardware debugger, and Claude Code as a thinking partner. This path takes you from "I bought a Nucleo" to "blinky over FreeRTOS" with the agent helping at each step.
 
 ## What you'll build

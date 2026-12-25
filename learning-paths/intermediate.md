@@ -1,5 +1,7 @@
 # Intermediate — bring up a custom board
 
+English | [简体中文](intermediate.zh-CN.md)
+
 You have a populated PCB on your desk. The crystal is the right frequency. The power rails measure clean. Now you need first firmware that confirms the board works. This is bring-up — the discipline of methodically verifying hardware via software, in the right order, with Claude Code as your bring-up partner.
 
 ## What you'll learn

@@ -34,7 +34,7 @@ Each `description` is routing text: it says when Claude should use the file. The
 
 ### Translate
 
-The README has a [Simplified Chinese translation](README.zh-CN.md). QUICK_START.md, TROUBLESHOOTING.md and the [learning paths](learning-paths/) are still English only. Put a translation next to its source as `<name>.zh-CN.md` (or another language tag), link it from the source and from the translated README, and keep code, commands, register names and CLI output as they are.
+The README has a [Simplified Chinese translation](README.zh-CN.md), and so do [QUICK_START.md](QUICK_START.zh-CN.md) and the [learning paths](learning-paths/). TROUBLESHOOTING.md is still English only. Put a translation next to its source as `<name>.zh-CN.md` (or another language tag), link it from the source and from the translated README, and keep code, commands, register names and CLI output as they are.
 
 ### Share what you built
 

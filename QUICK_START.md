@@ -1,5 +1,7 @@
 # Quick start
 
+English | [简体中文](QUICK_START.zh-CN.md)
+
 Twenty minutes from clone to "blinky on a real MCU with Claude Code helping."
 
 ## What you'll do
