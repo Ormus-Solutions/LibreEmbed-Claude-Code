@@ -9,9 +9,11 @@ All notable changes to LibreEmbed-Claude-Code.
 - `scripts/check.sh`, the one check command: it validates the marketplace and every plugin with Claude Code and with Grok Build, then installs every plugin into a clean config of each ([#11](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/11)).
 - The `verify-libre-embed` skill in `.grok/skills/`, which proves a pull request's Done-when by installing the pack the way a user does ([#11](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/11)).
 - `scripts/test-hooks.sh`, run as the last step of `scripts/check.sh`: 41 cases that feed the three hook scripts of `libre-embed-hooks` the JSON Claude Code sends and read the answer ([#19](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/19)).
+- Simplified Chinese translations of QUICK_START.md and the three learning paths, each as `<name>.zh-CN.md` beside its source and linked from it ([#22](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/22)).
 
 ### Changed
 
+- README.md and README.zh-CN.md write each plugin command as `/<plugin>:<command>` and name the 16 entries of the marketplace: the 15 domain plugins and `libre-embed-hooks` ([#24](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/24)).
 - The first screen of README.md says what you get and shows the install lines for Claude Code and Grok Build and the first prompt ([#21](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/21)).
 - CONTRIBUTING.md, `scripts/check.sh` and the verify skill name `bash scripts/check.sh` where they said hosted CI runs the checks ([#18](https://github.com/HermeticOrmus/LibreEmbed-Claude-Code/pull/18)).
 
