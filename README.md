@@ -46,10 +46,10 @@ Any name from [the plugin tables](#the-15-plugins) works the same way, and Claud
 Then in any Claude Code session at your firmware project root:
 
 ```text
-/rtos design a task structure for a sensor logger that samples 4 channels at 1 kHz and writes to QSPI flash every 100 ms
+/rtos-patterns:rtos design a task structure for a sensor logger that samples 4 channels at 1 kHz and writes to QSPI flash every 100 ms
 ```
 
-If another plugin also defines `/rtos`, use the namespaced form `/rtos-patterns:rtos`.
+A plugin command is written `/<plugin>:<command>`: `rtos-patterns` is the plugin and `rtos` is its command file. The plugin tables below give each one.
 
 The command file tells Claude to ask for any missing input before it designs (target MCU and RTOS, deadlines, data rates and sizes), then to answer with the verified inputs, a task graph, IPC sizing, a priority inversion analysis, a stack-size analysis and failure mode timing.
 
@@ -79,7 +79,7 @@ Embedded development has resisted that refactor longer than most domains. The re
 |---|---|
 | **Plugins** | 15 domain plugins (RTOS, ARM Cortex-M, comm buses, IoT, FPGA, safety-critical, more), installed from one marketplace named `libre-embed` |
 | **Agents** | Domain-specialist agents for each plugin — e.g., RTOS engineer, ARM Cortex-M expert, IoT protocol designer |
-| **Commands** | Quick-access slash commands per plugin (`/rtos`, `/comm-bus`, `/iot`, `/cortex-m`, etc.) |
+| **Commands** | Quick-access slash commands per plugin (`/rtos-patterns:rtos`, `/communication-buses:comm-bus`, `/iot-protocols:iot`, `/arm-cortex-m:cortex-m`, etc.) |
 | **Skills** | Reusable pattern libraries — calibration routines, sensor fusion, bootloader patterns, OTA workflows |
 | **Hooks** | Pre/post tool hooks for safety nets, packaged as the optional `libre-embed-hooks` plugin: asks before flash, erase, and secret-file operations |
 | **Templates** | A project `CLAUDE.md` scaffold (`templates/CLAUDE.md`) |
@@ -117,47 +117,47 @@ LibreEmbed-Claude-Code/
 
 ## The 15 plugins
 
-Each plugin ships an **agent** (specialist persona with deep domain knowledge), a **command** (quick slash invocation), and a **skill** (reusable pattern library).
+Each of the 15 domain plugins ships an **agent** (specialist persona with deep domain knowledge), a **command** (quick slash invocation), and a **skill** (reusable pattern library). The marketplace lists 16 entries: these 15 and the optional `libre-embed-hooks` plugin below.
 
 ### Microcontroller core
 
 | Plugin | Agent / Command | What it does |
 |---|---|---|
-| **arm-cortex-m** | `cortex-m-engineer` / `/cortex-m` | CMSIS, HAL vs. LL, startup code, vector table, MPU configuration. ARM Cortex-M0+/M3/M4/M7/M33. |
-| **bare-metal** | `bare-metal-engineer` / `/bare-metal` | Register-level programming, linker scripts, minimal runtime (no libc), C++ on embedded, freestanding builds. |
-| **memory-management** | `memory-engineer` / `/memory` | Static allocation strategies, memory pools, stack analysis, heap-less design, fragmentation patterns. |
-| **power-management** | `power-engineer` / `/power` | Sleep modes (run / sleep / stop / standby), peripheral clock gating, wake sources, power budgeting. |
+| **arm-cortex-m** | `cortex-m-engineer` / `/arm-cortex-m:cortex-m` | CMSIS, HAL vs. LL, startup code, vector table, MPU configuration. ARM Cortex-M0+/M3/M4/M7/M33. |
+| **bare-metal** | `bare-metal-engineer` / `/bare-metal:bare-metal` | Register-level programming, linker scripts, minimal runtime (no libc), C++ on embedded, freestanding builds. |
+| **memory-management** | `memory-engineer` / `/memory-management:memory` | Static allocation strategies, memory pools, stack analysis, heap-less design, fragmentation patterns. |
+| **power-management** | `power-engineer` / `/power-management:power` | Sleep modes (run / sleep / stop / standby), peripheral clock gating, wake sources, power budgeting. |
 
 ### Communication + I/O
 
 | Plugin | Agent / Command | What it does |
 |---|---|---|
-| **communication-buses** | `bus-driver-engineer` / `/comm-bus` | I2C (master/slave, clock stretching, multi-master), SPI (modes, DMA, CS handling), UART (DMA, ring buffers, flow control), CAN (frame format, filters, error states), USB CDC/HID. |
-| **sensor-integration** | `sensor-engineer` / `/sensor` | Sensor driver bring-up, factory calibration, complementary + Kalman filtering, sensor fusion (IMU + magnetometer). |
-| **iot-protocols** | `iot-protocol-engineer` / `/iot` | MQTT (QoS levels, retained messages, LWT), CoAP, LwM2M device management, BLE GATT, LoRaWAN class A/B/C, Zigbee, Thread. |
+| **communication-buses** | `bus-driver-engineer` / `/communication-buses:comm-bus` | I2C (master/slave, clock stretching, multi-master), SPI (modes, DMA, CS handling), UART (DMA, ring buffers, flow control), CAN (frame format, filters, error states), USB CDC/HID. |
+| **sensor-integration** | `sensor-engineer` / `/sensor-integration:sensor` | Sensor driver bring-up, factory calibration, complementary + Kalman filtering, sensor fusion (IMU + magnetometer). |
+| **iot-protocols** | `iot-protocol-engineer` / `/iot-protocols:iot` | MQTT (QoS levels, retained messages, LWT), CoAP, LwM2M device management, BLE GATT, LoRaWAN class A/B/C, Zigbee, Thread. |
 
 ### Runtime + system
 
 | Plugin | Agent / Command | What it does |
 |---|---|---|
-| **rtos-patterns** | `rtos-engineer` / `/rtos` | FreeRTOS + Zephyr task design, IPC primitives (queues, mutexes, semaphores, event groups), priority inversion + inheritance, watchdog patterns, deferred interrupt processing. |
-| **embedded-linux** | `embedded-linux-engineer` / `/embedded-linux` | Yocto + Buildroot, device tree authoring, kernel module patterns, init systems (systemd vs. BusyBox init), userspace driver patterns. |
-| **bootloader-design** | `bootloader-engineer` / `/bootloader` | Secure boot chains, signature verification, fail-safe rollback, ROM bootloader interaction. |
-| **firmware-update** | `fota-engineer` / `/firmware-update` | OTA update protocols, dual-bank flash, delta updates (bsdiff), version negotiation, anti-rollback, signed-by-vendor enforcement. |
+| **rtos-patterns** | `rtos-engineer` / `/rtos-patterns:rtos` | FreeRTOS + Zephyr task design, IPC primitives (queues, mutexes, semaphores, event groups), priority inversion + inheritance, watchdog patterns, deferred interrupt processing. |
+| **embedded-linux** | `embedded-linux-engineer` / `/embedded-linux:embedded-linux` | Yocto + Buildroot, device tree authoring, kernel module patterns, init systems (systemd vs. BusyBox init), userspace driver patterns. |
+| **bootloader-design** | `bootloader-engineer` / `/bootloader-design:bootloader` | Secure boot chains, signature verification, fail-safe rollback, ROM bootloader interaction. |
+| **firmware-update** | `fota-engineer` / `/firmware-update:firmware-update` | OTA update protocols, dual-bank flash, delta updates (bsdiff), version negotiation, anti-rollback, signed-by-vendor enforcement. |
 
 ### Hardware-software integration
 
 | Plugin | Agent / Command | What it does |
 |---|---|---|
-| **fpga-integration** | `fpga-engineer` / `/fpga` | MCU + FPGA designs, AXI bus integration, soft-core CPUs (RISC-V on FPGA), HDL basics for the embedded developer. |
-| **debug-trace** | `debug-engineer` / `/debug-embedded` | JTAG + SWD setup, OpenOCD + pyOCD, ITM (Instrumentation Trace Macrocell), ETM (Embedded Trace Macrocell), printf-over-SWO, logic analyzer captures, oscilloscope vs. logic analyzer trade-offs. |
+| **fpga-integration** | `fpga-engineer` / `/fpga-integration:fpga` | MCU + FPGA designs, AXI bus integration, soft-core CPUs (RISC-V on FPGA), HDL basics for the embedded developer. |
+| **debug-trace** | `debug-engineer` / `/debug-trace:debug-embedded` | JTAG + SWD setup, OpenOCD + pyOCD, ITM (Instrumentation Trace Macrocell), ETM (Embedded Trace Macrocell), printf-over-SWO, logic analyzer captures, oscilloscope vs. logic analyzer trade-offs. |
 
 ### Quality + compliance
 
 | Plugin | Agent / Command | What it does |
 |---|---|---|
-| **embedded-testing** | `embedded-test-engineer` / `/embedded-test` | On-target unit tests (Unity, CMock, Ceedling), Hardware-in-the-Loop (HIL) test rigs, hardware peripheral mocks. |
-| **safety-critical** | `safety-engineer` / `/safety` | IEC 61508 SIL levels, DO-178C aviation, ISO 26262 automotive, MISRA C compliance, formal verification basics. |
+| **embedded-testing** | `embedded-test-engineer` / `/embedded-testing:embedded-test` | On-target unit tests (Unity, CMock, Ceedling), Hardware-in-the-Loop (HIL) test rigs, hardware peripheral mocks. |
+| **safety-critical** | `safety-engineer` / `/safety-critical:safety` | IEC 61508 SIL levels, DO-178C aviation, ISO 26262 automotive, MISRA C compliance, formal verification basics. |
 
 ### Optional safety hooks
 
@@ -171,7 +171,7 @@ Each plugin ships an **agent** (specialist persona with deep domain knowledge), 
 
 ### Install from Claude Code
 
-The two `/plugin` lines are under [Install](#install) at the top of this page. Install any of the 15 plugins the same way, `/plugin install <plugin>@libre-embed` with a name from the tables above, then restart Claude Code. From a terminal the same two steps are:
+The two `/plugin` lines are under [Install](#install) at the top of this page. Install any of the 16 plugins the same way, `/plugin install <plugin>@libre-embed` with a name from the tables above, then restart Claude Code. From a terminal the same two steps are:
 
 ```bash
 claude plugin marketplace add HermeticOrmus/LibreEmbed-Claude-Code

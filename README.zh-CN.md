@@ -45,7 +45,7 @@ Andrej Karpathy 在 2025 年 12 月这样描述更大范围的变化：
 |---|---|
 | **插件（Plugins）** | 15 个领域插件（RTOS、ARM Cortex-M、通信总线、IoT、FPGA、安全关键等），全部从同一个名为 `libre-embed` 的插件市场安装 |
 | **代理（Agents）** | 每个插件都有一个领域专家代理，例如 RTOS 工程师、ARM Cortex-M 专家、IoT 协议设计师 |
-| **命令（Commands）** | 每个插件的快捷斜杠命令（`/rtos`、`/comm-bus`、`/iot`、`/cortex-m` 等） |
+| **命令（Commands）** | 每个插件的快捷斜杠命令（`/rtos-patterns:rtos`、`/communication-buses:comm-bus`、`/iot-protocols:iot`、`/arm-cortex-m:cortex-m` 等） |
 | **技能（Skills）** | 可复用的模式库：标定流程、传感器融合、Bootloader 模式、OTA 工作流 |
 | **钩子（Hooks）** | 作为安全网的工具调用前/后钩子，打包为可选的 `libre-embed-hooks` 插件：在烧录、擦除和访问密钥类文件之前请求确认 |
 | **模板（Templates）** | 一个项目级 `CLAUDE.md` 模板（`templates/CLAUDE.md`） |
@@ -83,47 +83,47 @@ LibreEmbed-Claude-Code/
 
 ## 15 个插件
 
-每个插件都包含一个**代理**（具备深厚领域知识的专家角色）、一个**命令**（快捷斜杠调用）和一个**技能**（可复用的模式库）。
+15 个领域插件各包含一个**代理**（具备深厚领域知识的专家角色）、一个**命令**（快捷斜杠调用）和一个**技能**（可复用的模式库）。插件市场共列出 16 项：这 15 个插件，外加下方可选的 `libre-embed-hooks` 插件。
 
 ### 微控制器内核
 
 | 插件 | 代理 / 命令 | 功能 |
 |---|---|---|
-| **arm-cortex-m** | `cortex-m-engineer` / `/cortex-m` | CMSIS、HAL 与 LL 对比、启动代码、向量表、MPU 配置。覆盖 ARM Cortex-M0+/M3/M4/M7/M33。 |
-| **bare-metal** | `bare-metal-engineer` / `/bare-metal` | 寄存器级编程、链接脚本、最小运行时（不依赖 libc）、嵌入式 C++、freestanding 构建。 |
-| **memory-management** | `memory-engineer` / `/memory` | 静态分配策略、内存池、栈分析、无堆设计、内存碎片模式。 |
-| **power-management** | `power-engineer` / `/power` | 睡眠模式（run / sleep / stop / standby）、外设时钟门控、唤醒源、功耗预算。 |
+| **arm-cortex-m** | `cortex-m-engineer` / `/arm-cortex-m:cortex-m` | CMSIS、HAL 与 LL 对比、启动代码、向量表、MPU 配置。覆盖 ARM Cortex-M0+/M3/M4/M7/M33。 |
+| **bare-metal** | `bare-metal-engineer` / `/bare-metal:bare-metal` | 寄存器级编程、链接脚本、最小运行时（不依赖 libc）、嵌入式 C++、freestanding 构建。 |
+| **memory-management** | `memory-engineer` / `/memory-management:memory` | 静态分配策略、内存池、栈分析、无堆设计、内存碎片模式。 |
+| **power-management** | `power-engineer` / `/power-management:power` | 睡眠模式（run / sleep / stop / standby）、外设时钟门控、唤醒源、功耗预算。 |
 
 ### 通信与 I/O
 
 | 插件 | 代理 / 命令 | 功能 |
 |---|---|---|
-| **communication-buses** | `bus-driver-engineer` / `/comm-bus` | I2C（主/从、时钟延展、多主机）、SPI（模式、DMA、片选处理）、UART（DMA、环形缓冲区、流控）、CAN（帧格式、过滤器、错误状态）、USB CDC/HID。 |
-| **sensor-integration** | `sensor-engineer` / `/sensor` | 传感器驱动 bring-up、出厂标定、互补滤波与卡尔曼滤波、传感器融合（IMU + 磁力计）。 |
-| **iot-protocols** | `iot-protocol-engineer` / `/iot` | MQTT（QoS 等级、保留消息、LWT）、CoAP、LwM2M 设备管理、BLE GATT、LoRaWAN Class A/B/C、Zigbee、Thread。 |
+| **communication-buses** | `bus-driver-engineer` / `/communication-buses:comm-bus` | I2C（主/从、时钟延展、多主机）、SPI（模式、DMA、片选处理）、UART（DMA、环形缓冲区、流控）、CAN（帧格式、过滤器、错误状态）、USB CDC/HID。 |
+| **sensor-integration** | `sensor-engineer` / `/sensor-integration:sensor` | 传感器驱动 bring-up、出厂标定、互补滤波与卡尔曼滤波、传感器融合（IMU + 磁力计）。 |
+| **iot-protocols** | `iot-protocol-engineer` / `/iot-protocols:iot` | MQTT（QoS 等级、保留消息、LWT）、CoAP、LwM2M 设备管理、BLE GATT、LoRaWAN Class A/B/C、Zigbee、Thread。 |
 
 ### 运行时与系统
 
 | 插件 | 代理 / 命令 | 功能 |
 |---|---|---|
-| **rtos-patterns** | `rtos-engineer` / `/rtos` | FreeRTOS 与 Zephyr 任务设计、IPC 原语（队列、互斥锁、信号量、事件组）、优先级反转与优先级继承、看门狗模式、延迟中断处理。 |
-| **embedded-linux** | `embedded-linux-engineer` / `/embedded-linux` | Yocto 与 Buildroot、设备树编写、内核模块模式、init 系统（systemd 与 BusyBox init 的对比）、用户态驱动模式。 |
-| **bootloader-design** | `bootloader-engineer` / `/bootloader` | 安全启动链、签名校验、故障安全回滚、与 ROM Bootloader 的交互。 |
-| **firmware-update** | `fota-engineer` / `/firmware-update` | OTA 升级协议、双 bank Flash、差分升级（bsdiff）、版本协商、防回滚、强制厂商签名。 |
+| **rtos-patterns** | `rtos-engineer` / `/rtos-patterns:rtos` | FreeRTOS 与 Zephyr 任务设计、IPC 原语（队列、互斥锁、信号量、事件组）、优先级反转与优先级继承、看门狗模式、延迟中断处理。 |
+| **embedded-linux** | `embedded-linux-engineer` / `/embedded-linux:embedded-linux` | Yocto 与 Buildroot、设备树编写、内核模块模式、init 系统（systemd 与 BusyBox init 的对比）、用户态驱动模式。 |
+| **bootloader-design** | `bootloader-engineer` / `/bootloader-design:bootloader` | 安全启动链、签名校验、故障安全回滚、与 ROM Bootloader 的交互。 |
+| **firmware-update** | `fota-engineer` / `/firmware-update:firmware-update` | OTA 升级协议、双 bank Flash、差分升级（bsdiff）、版本协商、防回滚、强制厂商签名。 |
 
 ### 软硬件集成
 
 | 插件 | 代理 / 命令 | 功能 |
 |---|---|---|
-| **fpga-integration** | `fpga-engineer` / `/fpga` | MCU + FPGA 设计、AXI 总线集成、软核 CPU（FPGA 上的 RISC-V）、面向嵌入式开发者的 HDL 基础。 |
-| **debug-trace** | `debug-engineer` / `/debug-embedded` | JTAG 与 SWD 配置、OpenOCD 与 pyOCD、ITM（Instrumentation Trace Macrocell）、ETM（Embedded Trace Macrocell）、通过 SWO 输出 printf、逻辑分析仪抓取、示波器与逻辑分析仪的取舍。 |
+| **fpga-integration** | `fpga-engineer` / `/fpga-integration:fpga` | MCU + FPGA 设计、AXI 总线集成、软核 CPU（FPGA 上的 RISC-V）、面向嵌入式开发者的 HDL 基础。 |
+| **debug-trace** | `debug-engineer` / `/debug-trace:debug-embedded` | JTAG 与 SWD 配置、OpenOCD 与 pyOCD、ITM（Instrumentation Trace Macrocell）、ETM（Embedded Trace Macrocell）、通过 SWO 输出 printf、逻辑分析仪抓取、示波器与逻辑分析仪的取舍。 |
 
 ### 质量与合规
 
 | 插件 | 代理 / 命令 | 功能 |
 |---|---|---|
-| **embedded-testing** | `embedded-test-engineer` / `/embedded-test` | 目标板上的单元测试（Unity、CMock、Ceedling）、硬件在环（HIL）测试台、硬件外设 mock。 |
-| **safety-critical** | `safety-engineer` / `/safety` | IEC 61508 SIL 等级、DO-178C 航空、ISO 26262 汽车、MISRA C 合规、形式化验证基础。 |
+| **embedded-testing** | `embedded-test-engineer` / `/embedded-testing:embedded-test` | 目标板上的单元测试（Unity、CMock、Ceedling）、硬件在环（HIL）测试台、硬件外设 mock。 |
+| **safety-critical** | `safety-engineer` / `/safety-critical:safety` | IEC 61508 SIL 等级、DO-178C 航空、ISO 26262 汽车、MISRA C 合规、形式化验证基础。 |
 
 ### 可选安全钩子
 
@@ -142,7 +142,7 @@ LibreEmbed-Claude-Code/
 /plugin install rtos-patterns@libre-embed
 ```
 
-用同样的方式安装 15 个插件中的任意一个：`/plugin install <plugin>@libre-embed`，插件名见上方表格，然后重启 Claude Code。在终端中，对应的两步是：
+用同样的方式安装 16 个插件中的任意一个：`/plugin install <plugin>@libre-embed`，插件名见上方表格，然后重启 Claude Code。在终端中，对应的两步是：
 
 ```bash
 claude plugin marketplace add HermeticOrmus/LibreEmbed-Claude-Code
@@ -196,10 +196,10 @@ cd ~/projects/LibreEmbed-Claude-Code
 然后在固件项目根目录打开任意 Claude Code 会话：
 
 ```text
-/rtos 为一个传感器记录器设计任务结构：以 1 kHz 采样 4 个通道，每 100 ms 写入一次 QSPI Flash
+/rtos-patterns:rtos 为一个传感器记录器设计任务结构：以 1 kHz 采样 4 个通道，每 100 ms 写入一次 QSPI Flash
 ```
 
-如果另一个插件也定义了 `/rtos`，请使用带命名空间的形式 `/rtos-patterns:rtos`。
+插件命令的写法是 `/<plugin>:<command>`：`rtos-patterns` 是插件名，`rtos` 是它的命令文件。上方的插件表格列出了每一个命令。
 
 完整的真实开发板演练（STM32F4 Discovery + LSM6DSO IMU）见 [QUICK_START.zh-CN.md](QUICK_START.zh-CN.md)。
 
