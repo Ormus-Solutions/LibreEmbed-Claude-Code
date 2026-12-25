@@ -60,7 +60,7 @@ LibreEmbed-Claude-Code/
 ├── plugins/                # 15 plugins, one per embedded subdomain, plus libre-embed-hooks
 │   ├── arm-cortex-m        # ARM Cortex-M0/M3/M4/M7/M33 programming
 │   ├── bare-metal          # Register manipulation, linker scripts, minimal runtime
-│   ├── bootloader-design   # Bootloader architecture, secure boot, A/B partitions
+│   ├── bootloader-design   # Bootloader architecture, secure boot
 │   ├── communication-buses # I2C, SPI, UART, CAN, USB protocols + drivers
 │   ├── debug-trace         # JTAG, SWD, ITM, ETM, printf debugging, logic analyzers
 │   ├── embedded-linux      # Yocto, Buildroot, device trees, kernel modules
@@ -69,7 +69,7 @@ LibreEmbed-Claude-Code/
 │   ├── fpga-integration    # MCU+FPGA integration, soft cores, HDL basics
 │   ├── iot-protocols       # MQTT, CoAP, LwM2M, BLE, LoRaWAN, Zigbee, Thread
 │   ├── memory-management   # Static allocation, pools, stack/heap analysis
-│   ├── power-management    # Sleep modes, power budgeting, energy harvesting
+│   ├── power-management    # Sleep modes, power budgeting
 │   ├── rtos-patterns       # FreeRTOS, Zephyr, task design, IPC, priority inversion
 │   ├── safety-critical     # IEC 61508, DO-178C, MISRA C, certification patterns
 │   ├── sensor-integration  # Driver bring-up, calibration, filtering, fusion
@@ -89,17 +89,17 @@ Each plugin ships an **agent** (specialist persona with deep domain knowledge), 
 
 | Plugin | Agent / Command | What it does |
 |---|---|---|
-| **arm-cortex-m** | `cortex-m-engineer` / `/cortex-m` | CMSIS, HAL vs. LL, startup code, vector table, MPU configuration, MMU on Cortex-A boundaries. ARM Cortex-M0+/M3/M4/M7/M33. |
+| **arm-cortex-m** | `cortex-m-engineer` / `/cortex-m` | CMSIS, HAL vs. LL, startup code, vector table, MPU configuration. ARM Cortex-M0+/M3/M4/M7/M33. |
 | **bare-metal** | `bare-metal-engineer` / `/bare-metal` | Register-level programming, linker scripts, minimal runtime (no libc), C++ on embedded, freestanding builds. |
-| **memory-management** | `memory-engineer` / `/memory` | Static allocation strategies, memory pools, stack analysis via GCC `-fstack-usage`, heap-less design, fragmentation patterns. |
-| **power-management** | `power-engineer` / `/power` | Sleep modes (run / sleep / stop / standby), peripheral clock gating, wake sources, power budgeting, energy harvesting designs. |
+| **memory-management** | `memory-engineer` / `/memory` | Static allocation strategies, memory pools, stack analysis, heap-less design, fragmentation patterns. |
+| **power-management** | `power-engineer` / `/power` | Sleep modes (run / sleep / stop / standby), peripheral clock gating, wake sources, power budgeting. |
 
 ### Communication + I/O
 
 | Plugin | Agent / Command | What it does |
 |---|---|---|
 | **communication-buses** | `bus-driver-engineer` / `/comm-bus` | I2C (master/slave, clock stretching, multi-master), SPI (modes, DMA, CS handling), UART (DMA, ring buffers, flow control), CAN (frame format, filters, error states), USB CDC/HID. |
-| **sensor-integration** | `sensor-engineer` / `/sensor` | Sensor driver bring-up, factory calibration, Allan variance, complementary + Kalman filtering, sensor fusion (IMU + magnetometer + GPS). |
+| **sensor-integration** | `sensor-engineer` / `/sensor` | Sensor driver bring-up, factory calibration, complementary + Kalman filtering, sensor fusion (IMU + magnetometer). |
 | **iot-protocols** | `iot-protocol-engineer` / `/iot` | MQTT (QoS levels, retained messages, LWT), CoAP, LwM2M device management, BLE GATT, LoRaWAN class A/B/C, Zigbee, Thread. |
 
 ### Runtime + system
@@ -107,23 +107,23 @@ Each plugin ships an **agent** (specialist persona with deep domain knowledge), 
 | Plugin | Agent / Command | What it does |
 |---|---|---|
 | **rtos-patterns** | `rtos-engineer` / `/rtos` | FreeRTOS + Zephyr task design, IPC primitives (queues, mutexes, semaphores, event groups), priority inversion + inheritance, watchdog patterns, deferred interrupt processing. |
-| **embedded-linux** | `embedded-linux-engineer` / `/embedded-linux` | Yocto + Buildroot, device tree authoring, kernel module patterns, init systems (systemd vs. OpenRC vs. BusyBox init), userspace driver patterns. |
-| **bootloader-design** | `bootloader-engineer` / `/bootloader` | First-stage vs. second-stage bootloaders, secure boot chains, signature verification, A/B partition designs, fail-safe rollback, ROM bootloader interaction. |
-| **firmware-update** | `fota-engineer` / `/firmware-update` | OTA update protocols, dual-bank flash, delta updates (bsdiff/Heatshrink), version negotiation, anti-rollback, signed-by-vendor enforcement. |
+| **embedded-linux** | `embedded-linux-engineer` / `/embedded-linux` | Yocto + Buildroot, device tree authoring, kernel module patterns, init systems (systemd vs. BusyBox init), userspace driver patterns. |
+| **bootloader-design** | `bootloader-engineer` / `/bootloader` | Secure boot chains, signature verification, fail-safe rollback, ROM bootloader interaction. |
+| **firmware-update** | `fota-engineer` / `/firmware-update` | OTA update protocols, dual-bank flash, delta updates (bsdiff), version negotiation, anti-rollback, signed-by-vendor enforcement. |
 
 ### Hardware-software integration
 
 | Plugin | Agent / Command | What it does |
 |---|---|---|
-| **fpga-integration** | `fpga-engineer` / `/fpga` | MCU + FPGA designs, AXI bus integration, soft-core CPUs (RISC-V on FPGA), DMA across the boundary, HDL basics for the embedded developer. |
+| **fpga-integration** | `fpga-engineer` / `/fpga` | MCU + FPGA designs, AXI bus integration, soft-core CPUs (RISC-V on FPGA), HDL basics for the embedded developer. |
 | **debug-trace** | `debug-engineer` / `/debug-embedded` | JTAG + SWD setup, OpenOCD + pyOCD, ITM (Instrumentation Trace Macrocell), ETM (Embedded Trace Macrocell), printf-over-SWO, logic analyzer captures, oscilloscope vs. logic analyzer trade-offs. |
 
 ### Quality + compliance
 
 | Plugin | Agent / Command | What it does |
 |---|---|---|
-| **embedded-testing** | `embedded-test-engineer` / `/embedded-test` | On-target unit tests (Unity, CMocka, Ceedling), Hardware-in-the-Loop (HIL) test rigs, hardware peripheral mocks, golden-image regression, CI for embedded. |
-| **safety-critical** | `safety-engineer` / `/safety` | IEC 61508 SIL levels, DO-178C aviation, ISO 26262 automotive, MISRA C compliance, formal verification basics, freedom-from-interference. |
+| **embedded-testing** | `embedded-test-engineer` / `/embedded-test` | On-target unit tests (Unity, CMock, Ceedling), Hardware-in-the-Loop (HIL) test rigs, hardware peripheral mocks. |
+| **safety-critical** | `safety-engineer` / `/safety` | IEC 61508 SIL levels, DO-178C aviation, ISO 26262 automotive, MISRA C compliance, formal verification basics. |
 
 ### Optional safety hooks
 
@@ -233,11 +233,11 @@ OTA updates that don't brick devices. Watchdog patterns that catch real failures
 
 - **Claude Code**: a release with plugin marketplaces (`/plugin`); this release was verified with Claude Code 2.1.285. `setup.sh` and the hooks plugin also need `jq`.
 - **Grok Build**: `grok` 1.0.44 validates and installs all 16 plugins. The hooks plugin is unverified in a live Grok session.
-- **Toolchains**: GCC ARM (any recent version), Clang/LLVM with embedded targets, Zephyr SDK, ESP-IDF, STM32CubeIDE, Microchip XC32, Renesas e² studio
-- **MCU families covered**: ARM Cortex-M0/M0+/M3/M4/M7/M33 (STM32, NXP LPC + Kinetis + i.MX RT, Nordic nRF, Microchip SAM, RP2040, Renesas RA), Espressif ESP32 with Xtensa cores (ESP32, ESP32-S2, ESP32-S3) or RISC-V cores (ESP32-C and ESP32-H series), MSP430 (light), AVR (light)
-- **RTOS coverage**: FreeRTOS (deep), Zephyr (deep), ThreadX (moderate), RT-Thread (light)
+- **Toolchains**: GCC ARM (any recent version), ESP-IDF, STM32CubeIDE
+- **MCU families covered**: ARM Cortex-M0/M0+/M3/M4/M7/M33 (STM32, NXP LPC + i.MX RT, Nordic nRF, Microchip SAM, RP2040), Espressif ESP32 (ESP32, ESP32-S2 and ESP32-S3 with Xtensa cores, ESP32-H2)
+- **RTOS coverage**: FreeRTOS (deep), Zephyr (deep)
 - **Build systems**: Make, CMake, PlatformIO, Zephyr west, ESP-IDF idf.py
-- **Debuggers**: SEGGER J-Link (preferred), ST-Link, CMSIS-DAP, Black Magic Probe, JLink-OB
+- **Debuggers**: SEGGER J-Link (preferred), ST-Link, CMSIS-DAP
 - **OS**: Linux / macOS for development host (Windows tolerated, WSL2 recommended)
 
 LibreEmbed makes no calls home and does not require any vendor account beyond what your toolchain itself needs.
