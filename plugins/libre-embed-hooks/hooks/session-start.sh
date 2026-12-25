@@ -39,7 +39,7 @@ detect_context() {
 detect_context
 
 if [[ -n "$FOUND" ]]; then
-  echo "[LibreEmbed] Embedded firmware project detected ($FOUND). Confirm the target MCU, toolchain, and RTOS before giving part-specific advice."
+  echo "[LibreEmbed] Embedded firmware project detected ($FOUND). Read the target MCU, toolchain, and RTOS from the project files before giving part-specific advice. Ask only for what they do not say and the code depends on."
 fi
 
 exit 0

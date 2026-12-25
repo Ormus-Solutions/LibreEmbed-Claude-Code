@@ -1,12 +1,31 @@
 ---
 name: g4-peripherals
 description: Peripheral setup for STM32G473/G474 (also G471, G483, G484) with ST HAL/LL and FreeRTOS, covering the 170 and 160 MHz clock trees, FDCAN bit timing, filters and bus-off restart, DMAMUX, UART DMA with idle line, the SPI receive threshold, ADC start-up and VREFINT, flash erase and write in both DBANK modes, ECC NMI, vector table alignment and IWDG. Use when writing or reviewing drivers, clock code, CAN timing, ADC readings or flash storage for one of these parts.
+allowed-tools: >-
+  Edit Write
+  Bash(cmake --preset *)
+  Bash(cmake --build --preset *)
+  Bash(ctest --preset *)
+  Bash(arm-none-eabi-size *)
+  Bash(arm-none-eabi-nm *)
+  Bash(arm-none-eabi-objdump *)
+  Bash(arm-none-eabi-readelf *)
+  PowerShell(cmake --preset *)
+  PowerShell(cmake --build --preset *)
+  PowerShell(ctest --preset *)
+  PowerShell(arm-none-eabi-size *)
+  PowerShell(arm-none-eabi-nm *)
+  PowerShell(arm-none-eabi-objdump *)
+  PowerShell(arm-none-eabi-readelf *)
 ---
 
 # STM32G4 peripherals
 
 Family facts are in `stm32g4`, protocols in `communication-buses`, task design in `rtos-patterns`. Checked
 against RM0440 Rev 9, the data sheets, errata ES0430 Rev 10 and HAL driver 1.2.7.
+
+**Write, build and test without asking.** Ask only when the answer changes the code and the project does not give it, as set out in
+the `stm32g4` skill under "When to ask". Never guess a value that can damage hardware or move an actuator.
 
 **Two things that can damage hardware or a chip:**
 
@@ -185,6 +204,6 @@ HAL_StatusTypeDef watchdog_start(void)
 | HAL behaviour | `HAL_RCC_ClockConfig`, `HAL_FDCAN_*`, `DLCtoBytes`, `UART_Start_Receive_DMA`, `HAL_FLASHEx_Erase` in driver 1.2.7 |
 | Errata | ES0430 Rev 10 |
 
-**Confirm before relying on them:** 87.5 % as the sample point your network requires (the CiA documents were not read);
+**Not verified. Mention it when the work depends on it, but do not stop to ask:** 87.5 % as the sample point your network requires (the CiA documents were not read);
 the real CAN bus load and interrupt latency on your board; the sampling time for each analog source. RM0440 states the
 bus-off wait as 129 sequences in 44.4.13 and 128 in 44.3.5. Nothing here was run on hardware.

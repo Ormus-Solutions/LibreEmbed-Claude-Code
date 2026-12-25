@@ -1,12 +1,31 @@
 ---
 name: g4-can-stacks
 description: Running CANopenNode v4 and DroneCAN v0 (libcanard) on STM32G4 FDCAN with FreeRTOS, covering the port layer, what each stack expects from the driver, hardware filters, the 3-deep FIFOs, task structure and priorities, bus-off, two buses with separate stacks, which bus may command actuators, command timeouts, and design notes for a CAN bootloader. Use when adding, porting, reviewing or debugging CANopen or DroneCAN on a G473 or G474, or when a CAN message controls an actuator.
+allowed-tools: >-
+  Edit Write
+  Bash(cmake --preset *)
+  Bash(cmake --build --preset *)
+  Bash(ctest --preset *)
+  Bash(arm-none-eabi-size *)
+  Bash(arm-none-eabi-nm *)
+  Bash(arm-none-eabi-objdump *)
+  Bash(arm-none-eabi-readelf *)
+  PowerShell(cmake --preset *)
+  PowerShell(cmake --build --preset *)
+  PowerShell(ctest --preset *)
+  PowerShell(arm-none-eabi-size *)
+  PowerShell(arm-none-eabi-nm *)
+  PowerShell(arm-none-eabi-objdump *)
+  PowerShell(arm-none-eabi-readelf *)
 ---
 
 # CANopen and DroneCAN on STM32G4
 
 The FDCAN driver and bit timing are in `g4-peripherals`; both ports here use its `g4_fdcan.c`. Protocol
 basics are in `communication-buses`, task rules in `rtos-patterns`, bootloader patterns in `bootloader-design`.
+
+**Write, build and test without asking.** Ask only when the answer changes the code and the project does not give it, as set out in
+the `stm32g4` skill under "When to ask". Never guess a value that can damage hardware or move an actuator.
 
 | Need | File |
 |---|---|
@@ -151,5 +170,5 @@ The ROM bootloader of the G47x offers USART, I2C, SPI and USB, **not FDCAN**. Up
 | ROM bootloader interfaces | AN2606 Rev 71, section 53 |
 | CiA 302-3 title and access | can-cia.org, technical documents: version 4.1.0, members only |
 
-**Confirm before relying on them:** everything about CiA documents, the DroneCAN specification (only the code was read),
+**Not verified. Mention it when the work depends on it, but do not stop to ask:** everything about CiA documents, the DroneCAN specification (only the code was read),
 stack sizes, bus load, and the bootloader sizes, which are estimates. Tested on a PC with a simulated FDCAN, not on hardware.

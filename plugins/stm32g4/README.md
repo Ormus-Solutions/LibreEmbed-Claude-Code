@@ -16,6 +16,14 @@ The last three are for G473 and G474. There is no agent or command. Claude loads
 The code was compiled for both parts, and the CAN code and the tools were tested on a PC. Nothing was run on hardware.
 For another family, leave this plugin out and add a similar one.
 
+## Permission prompts
+
+The skills tell Claude to write, build and test without asking, and to ask only about choices that change the code. They pre-approve file
+edits and the template's build commands, but Claude Code ends that with your next message. To keep it for a project, merge
+[`claude-settings.json`](skills/g4-build-flash/references/claude-settings.json) into that project's `.claude/settings.json`.
+
+Flashing a board is not pre-approved. The flash script still needs a person to type the confirmation.
+
 ## Install
 
 ```text

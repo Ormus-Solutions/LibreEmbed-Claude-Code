@@ -77,6 +77,11 @@ ASK = [
     "python3 tools/flash.py --port usb1",
     "./tools/flash.sh",
     "cmake --build build && python3 tools/usb_dfu.py",
+    "python3 tools/flash_dfu.py build/release/firmware.bin --part G474xE --keep-out 0x0807E000:0x2000",
+    "python3 tools/flash_dfu.py build/release/firmware.bin --part G474xE --keep-out 0x0807E000:0x2000 --dry-run && python3 tools/flash_dfu.py build/release/firmware.bin --part G474xE --keep-out 0x0807E000:0x2000",
+    "python3 tools/flash_dfu.py a.bin $(./flash.sh) --dry-run",
+    "bash -c 'python3 tools/flash_dfu.py a.bin; true --dry-run'",
+    "python3 tools/other_flash.py a.bin --dry-run",
 ]
 ALLOW = [
     "cmake --build build",
@@ -96,6 +101,11 @@ ALLOW = [
     'grep -rn "STM32_Programmer_CLI -ob" docs | head',
     "cat > notes.md <<'EOF'\nNever run STM32_Programmer_CLI -ob RDP=0xCC\nEOF",
     "ls flash",
+    "python3 tools/flash_dfu.py build/release/firmware.bin --part G474xE --keep-out 0x0807E000:0x2000 --dry-run",
+    "python3 tools/flash_dfu.py build/release/firmware.bin --part G474xE --keep-out 0x0807E000:0x2000 --dry-run 2>&1 | tail -5",
+    r"py -3 tools\flash_dfu.py build\release\firmware.bin --part G474xE --dry-run",
+    "cmake --preset debug && cmake --build --preset debug",
+    "cmake --preset host && cmake --build --preset host && ctest --preset host",
 ]
 TOOLS = [
     ("Read", {"file_path": "keys/signing.pem"}, "ask"),

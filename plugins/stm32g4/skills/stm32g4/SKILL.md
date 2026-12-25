@@ -1,6 +1,22 @@
 ---
 name: stm32g4
 description: Facts that hold only for the STM32G4 family, with their ST sources, covering memory maps, flash pages, vector table alignment, DMAMUX, FDCAN limits, SPI and USART register differences. Use when writing, porting, or reviewing firmware for any STM32G4 part (G431, G441, G471, G473, G474, G483, G484, G491, G4A1), or when STM32F4 example code is being adapted to a G4.
+allowed-tools: >-
+  Edit Write
+  Bash(cmake --preset *)
+  Bash(cmake --build --preset *)
+  Bash(ctest --preset *)
+  Bash(arm-none-eabi-size *)
+  Bash(arm-none-eabi-nm *)
+  Bash(arm-none-eabi-objdump *)
+  Bash(arm-none-eabi-readelf *)
+  PowerShell(cmake --preset *)
+  PowerShell(cmake --build --preset *)
+  PowerShell(ctest --preset *)
+  PowerShell(arm-none-eabi-size *)
+  PowerShell(arm-none-eabi-nm *)
+  PowerShell(arm-none-eabi-objdump *)
+  PowerShell(arm-none-eabi-readelf *)
 ---
 
 # STM32G4
@@ -18,6 +34,20 @@ More detail for G473 and G474, with code that compiles:
 
 **Do not apply this file to another STM32 family.** For other parts, look the same facts up in their own
 device header and reference manual.
+
+## When to ask
+
+**Write, build, test and fix without asking.** Do not ask for a go-ahead, for approval of a plan, or whether to continue.
+
+Ask only when the answer changes the code **and** the project does not already give it. Look first in the source, `.ioc`,
+CMake files, schematic and notes. Typical cases: the exact part, crystal frequency, pins, bit rate, node ID, which bus may
+command an actuator, the safe output state, a timeout, or CubeMX against hand-written init.
+
+- Put all open questions in one message, each with a recommended answer. Meanwhile, do the work that does not depend on them.
+- For a choice that is easy to change later, take the default, name it in a comment or the summary, and go on.
+- Never guess a value that can damage hardware or move an actuator. Ask for it.
+
+This does not cover writing to a real board: a person does that.
 
 ## Memory map
 

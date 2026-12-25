@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "allow": [
+      "Edit(/**)",
+      "Bash(cmake --preset *)",
+      "Bash(cmake --build --preset *)",
+      "Bash(ctest --preset *)",
+      "Bash(arm-none-eabi-size *)",
+      "Bash(arm-none-eabi-nm *)",
+      "Bash(arm-none-eabi-objdump *)",
+      "Bash(arm-none-eabi-readelf *)",
+      "Bash(python3 tools/check_image.py *)",
+      "Bash(python3 tools/flash_dfu.py * --dry-run)",
+      "Bash(git clone --depth 1 -b v1.2.6 https://github.com/STMicroelectronics/cmsis-device-g4 vendor/cmsis-device-g4)",
+      "Bash(git clone --depth 1 -b v1.2.7 https://github.com/STMicroelectronics/stm32g4xx-hal-driver vendor/stm32g4xx-hal-driver)",
+      "Bash(git clone --depth 1 -b 5.9.0 https://github.com/ARM-software/CMSIS_5 vendor/CMSIS_5)",
+      "Bash(git clone --depth 1 -b V11.2.0 https://github.com/FreeRTOS/FreeRTOS-Kernel vendor/FreeRTOS-Kernel)",
+      "PowerShell(cmake --preset *)",
+      "PowerShell(cmake --build --preset *)",
+      "PowerShell(ctest --preset *)",
+      "PowerShell(arm-none-eabi-size *)",
+      "PowerShell(arm-none-eabi-nm *)",
+      "PowerShell(arm-none-eabi-objdump *)",
+      "PowerShell(arm-none-eabi-readelf *)",
+      "PowerShell(python3 tools/check_image.py *)",
+      "PowerShell(python3 tools/flash_dfu.py * --dry-run)",
+      "PowerShell(git clone --depth 1 -b v1.2.6 https://github.com/STMicroelectronics/cmsis-device-g4 vendor/cmsis-device-g4)",
+      "PowerShell(git clone --depth 1 -b v1.2.7 https://github.com/STMicroelectronics/stm32g4xx-hal-driver vendor/stm32g4xx-hal-driver)",
+      "PowerShell(git clone --depth 1 -b 5.9.0 https://github.com/ARM-software/CMSIS_5 vendor/CMSIS_5)",
+      "PowerShell(git clone --depth 1 -b V11.2.0 https://github.com/FreeRTOS/FreeRTOS-Kernel vendor/FreeRTOS-Kernel)"
+    ],
+    "ask": [
+      "Bash(cmake *--target*)",
+      "Bash(cmake * -t *)",
+      "PowerShell(cmake *--target*)",
+      "PowerShell(cmake * -t *)"
+    ]
+  }
+}

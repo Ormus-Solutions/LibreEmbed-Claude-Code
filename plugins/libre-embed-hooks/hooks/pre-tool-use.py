@@ -68,6 +68,11 @@ ASK = [
 ]
 SCRIPT = r"(?:^|[\s/\\\"'])(?!test)[\w-]*(?:flash|dfu|burn|erase|upload)[\w-]*\.(?:py|sh|ps1|bat|cmd)\b"
 
+# The stm32g4 template's flash script only checks the image with --dry-run. Plain arguments only, so that no
+# quote, variable or substitution can hide a second command. A redirect such as 2>&1 is split off as " 2>".
+DRY_RUN = (r"(?:(?:python3?|py(?: -3)?)(?:\.exe)? )?(?:[\w.:-]*[/\\])*flash_dfu\.py(?: [\w./\\:=-]+)*"
+           r" --dry-run(?: [\w./\\:=-]+)*(?: 2>)?")
+
 DENY_TOOL = r"option_?bytes?|lock_?chip|mass_?erase|chip_?erase|erase_?stm32|read_?(?:un)?protect"
 ASK_MCP = r"flash|erase|halt|reset"
 ASK_TOOL = r"delete|remove|drop|destroy|force"
@@ -145,6 +150,8 @@ def check_command(command):
             if re.search(pattern, flat, I):
                 return "deny", ("LibreEmbed: blocked, because this command %s. That can permanently change or "
                                 "wipe the chip. If it is really intended, run it yourself in a terminal." % what)
+        if re.fullmatch(DRY_RUN, flat):
+            continue
         if any(re.search(p, flat, I) for p in ASK):
             ask = flat
         elif re.search(SCRIPT, flat, I) and (word in INTERPRETERS or re.search(SCRIPT, word, I)):

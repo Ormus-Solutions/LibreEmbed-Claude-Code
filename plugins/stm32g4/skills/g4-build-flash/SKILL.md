@@ -1,12 +1,43 @@
 ---
 name: g4-build-flash
 description: Building and flashing STM32G473/G474 firmware without an IDE, covering CMake presets and a toolchain file for Arm GCC 14.3.rel1 on macOS and Windows, linker scripts for 512 KB and 256 KB parts, hand-written or CubeMX init, host tests, an image size check against the crash-log or bootloader area, a guarded USB DFU flash script, and logs over USB CDC. Use when creating a G4 project, changing its build or linker script, flashing over USB, or adding USB logging.
+allowed-tools: >-
+  Edit Write
+  Bash(cmake --preset *)
+  Bash(cmake --build --preset *)
+  Bash(ctest --preset *)
+  Bash(arm-none-eabi-size *)
+  Bash(arm-none-eabi-nm *)
+  Bash(arm-none-eabi-objdump *)
+  Bash(arm-none-eabi-readelf *)
+  Bash(python3 tools/check_image.py *)
+  Bash(python3 tools/flash_dfu.py * --dry-run)
+  Bash(git clone --depth 1 -b v1.2.6 https://github.com/STMicroelectronics/cmsis-device-g4 vendor/cmsis-device-g4)
+  Bash(git clone --depth 1 -b v1.2.7 https://github.com/STMicroelectronics/stm32g4xx-hal-driver vendor/stm32g4xx-hal-driver)
+  Bash(git clone --depth 1 -b 5.9.0 https://github.com/ARM-software/CMSIS_5 vendor/CMSIS_5)
+  Bash(git clone --depth 1 -b V11.2.0 https://github.com/FreeRTOS/FreeRTOS-Kernel vendor/FreeRTOS-Kernel)
+  PowerShell(cmake --preset *)
+  PowerShell(cmake --build --preset *)
+  PowerShell(ctest --preset *)
+  PowerShell(arm-none-eabi-size *)
+  PowerShell(arm-none-eabi-nm *)
+  PowerShell(arm-none-eabi-objdump *)
+  PowerShell(arm-none-eabi-readelf *)
+  PowerShell(python3 tools/check_image.py *)
+  PowerShell(python3 tools/flash_dfu.py * --dry-run)
+  PowerShell(git clone --depth 1 -b v1.2.6 https://github.com/STMicroelectronics/cmsis-device-g4 vendor/cmsis-device-g4)
+  PowerShell(git clone --depth 1 -b v1.2.7 https://github.com/STMicroelectronics/stm32g4xx-hal-driver vendor/stm32g4xx-hal-driver)
+  PowerShell(git clone --depth 1 -b 5.9.0 https://github.com/ARM-software/CMSIS_5 vendor/CMSIS_5)
+  PowerShell(git clone --depth 1 -b V11.2.0 https://github.com/FreeRTOS/FreeRTOS-Kernel vendor/FreeRTOS-Kernel)
 ---
 
 # Build, flash and log on STM32G4
 
 Installing the tools is in `TOOLCHAIN_SETUP.md` in this plugin's repository, linker script basics in `linker-scripts`, crash records in
 `debug-trace`. The template is in `references/template/`.
+
+**Write, build and test without asking.** Ask only when the answer changes the code and the project does not give it, as set out in
+the `stm32g4` skill under "When to ask". Never guess a value that can damage hardware or move an actuator.
 
 **Never write option bytes, change read protection or mass erase**, with any tool. If a board needs that, stop and tell the person.
 
@@ -15,14 +46,13 @@ Installing the tools is in `TOOLCHAIN_SETUP.md` in this plugin's repository, lin
 1. Copy `references/template/` into the project.
 2. Copy `g4_clock.c`, `g4_flash.c` and `g4_flash.h` from the `g4-peripherals` skill's `references/` into `src/`. The flash file
    also holds `NMI_Handler`. Without it, a failed crystal ends in ST's empty default loop with the outputs frozen.
-3. Get the vendor sources at fixed versions:
+3. Get the vendor sources at fixed versions, from the project folder. Run each line as written: these exact commands are pre-approved.
 
 ```bash
-mkdir vendor && cd vendor
-git clone --depth 1 -b v1.2.6 https://github.com/STMicroelectronics/cmsis-device-g4
-git clone --depth 1 -b v1.2.7 https://github.com/STMicroelectronics/stm32g4xx-hal-driver
-git clone --depth 1 -b 5.9.0 https://github.com/ARM-software/CMSIS_5
-git clone --depth 1 -b V11.2.0 https://github.com/FreeRTOS/FreeRTOS-Kernel
+git clone --depth 1 -b v1.2.6 https://github.com/STMicroelectronics/cmsis-device-g4 vendor/cmsis-device-g4
+git clone --depth 1 -b v1.2.7 https://github.com/STMicroelectronics/stm32g4xx-hal-driver vendor/stm32g4xx-hal-driver
+git clone --depth 1 -b 5.9.0 https://github.com/ARM-software/CMSIS_5 vendor/CMSIS_5
+git clone --depth 1 -b V11.2.0 https://github.com/FreeRTOS/FreeRTOS-Kernel vendor/FreeRTOS-Kernel
 ```
 
 4. Set the crystal (`G4_HSE_HZ`), the part (`G4_PART`) and the clock (`G4_SYSCLK_MHZ`) for the board.
@@ -32,6 +62,10 @@ cmake --preset debug          # or release, release-g473xc
 cmake --build --preset debug  # build/debug/firmware.elf and .bin
 cmake --preset host && cmake --build --preset host && ctest --preset host
 ```
+
+Run these from the project folder, without `cd` or extra options in front, so they match the pre-approved commands.
+The pre-approval in this skill ends with the user's next message. To keep it, the person merges `references/claude-settings.json` into the
+project's `.claude/settings.json`. Mention that once in the summary. Do not edit the permission settings yourself.
 
 The same commands work on macOS, Windows and Linux. If the compiler is not on `PATH`, set `ARM_GCC_BIN` to its `bin` folder. The
 build stops with any compiler other than GCC 14.3.1, which is what 14.3.rel1 reports.
@@ -131,6 +165,6 @@ How `usb_log.c` behaves:
 | dfu-util options and page erase | dfu-util man page, `dfuse.c` in its repository |
 | CDC behaviour, licence | `usbd_cdc.c` and `LICENSE.md` in `stm32_mw_usb_device` at `6ca0212f` |
 
-**Confirm before relying on them:** that interface 0 is the internal flash (`dfu-util -l` shows it), the exit code of `dfu-util` after
+**Not verified. Mention it when the work depends on it, but do not stop to ask:** that interface 0 is the internal flash (`dfu-util -l` shows it), the exit code of `dfu-util` after
 `--start`, that HSI48 with CRS meets the USB clock tolerance (the USB specification was not read), and the CubeMX remarks. The
 flash script was only tested with dry runs and a simulated tool, and the build only on macOS.
