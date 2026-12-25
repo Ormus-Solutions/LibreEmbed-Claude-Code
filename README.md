@@ -187,7 +187,7 @@ cd ~/projects/LibreEmbed-Claude-Code
 ./setup.sh --uninstall
 ```
 
-`setup.sh` needs the `claude` CLI and `jq`. It registers the checkout as the `libre-embed` marketplace and runs `claude plugin install` for each plugin, so it installs exactly what the `/plugin` commands install. All fifteen together add about 4.7k tokens of plugin descriptions to every session (`claude plugin details <plugin>@libre-embed` shows each one), so `--only` pays off if you work in a few areas.
+`setup.sh` needs the `claude` CLI and `jq`. It registers the checkout as the `libre-embed` marketplace and runs `claude plugin install` for each plugin, so it installs exactly what the `/plugin` commands install. All fifteen together add about 3k tokens of plugin descriptions to every session, as Claude Code 2.1.358 estimates it (`claude plugin details <plugin>@libre-embed` shows each one), so `--only` pays off if you work in a few areas.
 
 Upgrading from 0.x: the old `setup.sh` copied directories into `~/.claude/plugins/` and scripts into `~/.claude/hooks/`, locations Claude Code does not load. Install with either method above, then delete any leftover `~/.claude/plugins/libre-embed-*` directories and `~/.claude/hooks/libre-embed-*.sh` scripts.
 
@@ -201,7 +201,7 @@ Then in any Claude Code session at your firmware project root:
 
 If another plugin also defines `/rtos`, use the namespaced form `/rtos-patterns:rtos`.
 
-See [QUICK_START.md](QUICK_START.md) for the full walkthrough on a real board (STM32F4 Discovery + ICM-20948 IMU).
+See [QUICK_START.md](QUICK_START.md) for the full walkthrough on a real board (STM32F4 Discovery + LSM6DSO IMU).
 
 ---
 

@@ -187,7 +187,7 @@ cd ~/projects/LibreEmbed-Claude-Code
 ./setup.sh --uninstall
 ```
 
-`setup.sh` 需要 `claude` CLI 和 `jq`。它把本地仓库注册为 `libre-embed` 插件市场，并对每个插件执行 `claude plugin install`，因此安装的内容与上面的 `/plugin` 命令完全相同。全部十五个插件合计会给每个会话增加约 4.7k token 的插件描述（`claude plugin details <plugin>@libre-embed` 可查看每个插件的开销），所以如果你只做其中几个方向，用 `--only` 更划算。
+`setup.sh` 需要 `claude` CLI 和 `jq`。它把本地仓库注册为 `libre-embed` 插件市场，并对每个插件执行 `claude plugin install`，因此安装的内容与上面的 `/plugin` 命令完全相同。全部十五个插件合计会给每个会话增加约 3k token 的插件描述（按 Claude Code 2.1.358 的估算；`claude plugin details <plugin>@libre-embed` 可查看每个插件的开销），所以如果你只做其中几个方向，用 `--only` 更划算。
 
 从 0.x 升级：旧版 `setup.sh` 会把目录复制到 `~/.claude/plugins/`、把脚本复制到 `~/.claude/hooks/`，而 Claude Code 并不会从这些位置加载。用上面任一方式安装后，删除残留的 `~/.claude/plugins/libre-embed-*` 目录和 `~/.claude/hooks/libre-embed-*.sh` 脚本即可。
 
@@ -201,7 +201,7 @@ cd ~/projects/LibreEmbed-Claude-Code
 
 如果另一个插件也定义了 `/rtos`，请使用带命名空间的形式 `/rtos-patterns:rtos`。
 
-完整的真实开发板演练（STM32F4 Discovery + ICM-20948 IMU）见 [QUICK_START.md](QUICK_START.md)（英文）。
+完整的真实开发板演练（STM32F4 Discovery + LSM6DSO IMU）见 [QUICK_START.md](QUICK_START.md)（英文）。
 
 ---
 
