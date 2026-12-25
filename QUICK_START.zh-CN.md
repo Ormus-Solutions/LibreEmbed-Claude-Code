@@ -18,7 +18,7 @@
 - 一块目标 MCU 开发板：STM32F4 Discovery、Nucleo，或任何引出了 SWD 的 ARM Cortex-M 开发板
 - 已安装 Claude Code
 
-如果你还没有硬件：一块 STM32 Nucleo-64 开发板（任意型号）约 15 美元，带板载 ST-Link，配合这些插件开箱即用。`/cortex-m` 代理针对 Nucleo 系列做了调校。
+如果你还没有硬件：一块 STM32 Nucleo-64 开发板（任意型号）约 15 美元，带板载 ST-Link，配合这些插件开箱即用。
 
 ## 1. 克隆 + 安装
 
