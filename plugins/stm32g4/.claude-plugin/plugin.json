@@ -1,6 +1,6 @@
 {
   "name": "stm32g4",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "STM32G4 support: family facts with their ST sources, drivers for clock, FDCAN, UART, ADC and flash, CANopenNode and DroneCAN on FreeRTOS, and a CMake project template with guarded USB flashing.",
   "author": {
     "name": "lucvt001",
