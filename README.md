@@ -21,6 +21,40 @@ English | [简体中文](README.zh-CN.md)
 
 ---
 
+**What you get:** one marketplace named `libre-embed` with 16 entries: 15 embedded domain plugins, each with one agent, one command and one skill, plus the optional `libre-embed-hooks` plugin. It installs into Claude Code and into Grok Build.
+
+## Install
+
+In Claude Code:
+
+```text
+/plugin marketplace add HermeticOrmus/LibreEmbed-Claude-Code
+/plugin install rtos-patterns@libre-embed
+```
+
+In Grok Build, from a terminal:
+
+```bash
+grok plugin marketplace add HermeticOrmus/LibreEmbed-Claude-Code
+grok plugin install rtos-patterns@LibreEmbed-Claude-Code
+```
+
+Any name from [the plugin tables](#the-15-plugins) works the same way, and Claude Code needs a restart after an install. Other ways to install are under [Quick start](#quick-start).
+
+## First prompt
+
+Then in any Claude Code session at your firmware project root:
+
+```text
+/rtos design a task structure for a sensor logger that samples 4 channels at 1 kHz and writes to QSPI flash every 100 ms
+```
+
+If another plugin also defines `/rtos`, use the namespaced form `/rtos-patterns:rtos`.
+
+The command file tells Claude to ask for any missing input before it designs (target MCU and RTOS, deadlines, data rates and sizes), then to answer with the verified inputs, a task graph, IPC sizing, a priority inversion analysis, a stack-size analysis and failure mode timing.
+
+---
+
 > **Skills, agents, commands, and workflows for embedded systems development with Claude Code.**
 
 Most LLM-assisted coding patterns assume a web stack. Embedded development isn't web. The toolchain is GCC + OpenOCD + a hardware debugger. The runtime is bare metal or a 32 KB RTOS. The bugs live in a register on a chip you can hold in your hand. The feedback loop is "compile, flash, watch the LED, decide."
@@ -137,12 +171,7 @@ Each plugin ships an **agent** (specialist persona with deep domain knowledge), 
 
 ### Install from Claude Code
 
-```text
-/plugin marketplace add HermeticOrmus/LibreEmbed-Claude-Code
-/plugin install rtos-patterns@libre-embed
-```
-
-Install any of the 15 plugins the same way, `/plugin install <plugin>@libre-embed` with a name from the tables above, then restart Claude Code. From a terminal the same two steps are:
+The two `/plugin` lines are under [Install](#install) at the top of this page. Install any of the 15 plugins the same way, `/plugin install <plugin>@libre-embed` with a name from the tables above, then restart Claude Code. From a terminal the same two steps are:
 
 ```bash
 claude plugin marketplace add HermeticOrmus/LibreEmbed-Claude-Code
@@ -153,14 +182,7 @@ The safety hooks are a separate, optional plugin: `/plugin install libre-embed-h
 
 ### Install in Grok Build
 
-Grok Build loads the same plugin folders. Add the marketplace and install a plugin from a terminal:
-
-```bash
-grok plugin marketplace add HermeticOrmus/LibreEmbed-Claude-Code
-grok plugin install rtos-patterns@LibreEmbed-Claude-Code
-```
-
-Or install one plugin straight from its folder, with no marketplace:
+Grok Build loads the same plugin folders. The two marketplace lines are under [Install](#install) at the top of this page. Or install one plugin straight from its folder, with no marketplace:
 
 ```bash
 grok plugin install HermeticOrmus/LibreEmbed-Claude-Code#plugins/rtos-patterns
@@ -193,13 +215,7 @@ Upgrading from 0.x: the old `setup.sh` copied directories into `~/.claude/plugin
 
 ### First prompt
 
-Then in any Claude Code session at your firmware project root:
-
-```text
-/rtos design a task structure for a sensor logger that samples 4 channels at 1 kHz and writes to QSPI flash every 100 ms
-```
-
-If another plugin also defines `/rtos`, use the namespaced form `/rtos-patterns:rtos`.
+The first prompt is [at the top of this page](#first-prompt).
 
 See [QUICK_START.md](QUICK_START.md) for the full walkthrough on a real board (STM32F4 Discovery + LSM6DSO IMU).
 
