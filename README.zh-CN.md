@@ -201,7 +201,7 @@ cd ~/projects/LibreEmbed-Claude-Code
 
 如果另一个插件也定义了 `/rtos`，请使用带命名空间的形式 `/rtos-patterns:rtos`。
 
-完整的真实开发板演练（STM32F4 Discovery + LSM6DSO IMU）见 [QUICK_START.md](QUICK_START.md)（英文）。
+完整的真实开发板演练（STM32F4 Discovery + LSM6DSO IMU）见 [QUICK_START.zh-CN.md](QUICK_START.zh-CN.md)。
 
 ---
 
@@ -213,19 +213,19 @@ cd ~/projects/LibreEmbed-Claude-Code
 
 你写过 C，也许在 Arduino 上点亮过 LED。现在你想进阶到真正的 MCU + GCC 工具链 + 硬件调试器，并让 Claude Code 帮你避开那些显而易见的坑。
 
-→ [`learning-paths/beginner.md`](learning-paths/beginner.md)（英文）
+→ [`learning-paths/beginner.zh-CN.md`](learning-paths/beginner.zh-CN.md)
 
 ### 进阶：*“为定制电路板做 bring-up”*
 
 你的桌上有一份原理图和一块已贴片的 PCB。晶振频率正确，电源轨测得干净。现在你需要写出第一版确认电路板工作正常的固件。Claude Code 就是你的 bring-up 搭档。
 
-→ [`learning-paths/intermediate.md`](learning-paths/intermediate.md)（英文）
+→ [`learning-paths/intermediate.zh-CN.md`](learning-paths/intermediate.zh-CN.md)
 
 ### 高级：*“交付能在现场存活的固件”*
 
 不会让设备变砖的 OTA 升级。能捕获真实故障的看门狗模式。固件的 CI/CD。长期支持模式。正是这些工作让固件具备量产可信度。
 
-→ [`learning-paths/advanced.md`](learning-paths/advanced.md)（英文）
+→ [`learning-paths/advanced.zh-CN.md`](learning-paths/advanced.zh-CN.md)
 
 ---
 
