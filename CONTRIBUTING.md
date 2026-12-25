@@ -52,7 +52,7 @@ claude plugin validate plugins/<name>
 # Load your working copy for one session, without installing it
 claude --plugin-dir plugins/<name>
 
-# Install from a clean config, the way CI does
+# Install from a clean config, the way scripts/check.sh does
 export CLAUDE_CONFIG_DIR=$(mktemp -d)
 claude plugin marketplace add ./
 claude plugin install <name>@libre-embed
@@ -62,7 +62,7 @@ unset CLAUDE_CONFIG_DIR
 
 `claude plugin details` shows the agents and skills Claude Code loaded from the plugin (commands are listed with the skills) and the tokens each one adds to a session. `claude plugin validate --strict` also fails on warnings.
 
-CI runs the same checks on every pull request: it validates the marketplace and every plugin, then installs all of them into a clean config. A first-time contributor's CI run waits for a maintainer to approve it.
+`bash scripts/check.sh` runs the same checks in one command: it validates the marketplace and every plugin with Claude Code and with Grok Build, then installs all of them into a clean config that is removed on exit. It needs `claude`, `grok`, `jq`, `git` and `python3` on PATH. Run it before you open a pull request.
 
 ## What we welcome
 
@@ -96,7 +96,7 @@ Make changes, test against real or simulated hardware, then submit.
 For agent + command edits:
 
 1. Make the edit
-2. Validate it: `claude plugin validate plugins/<name>` (CI runs the same check, plus a clean install of every plugin, on each PR)
+2. Validate it: `claude plugin validate plugins/<name>` (`bash scripts/check.sh` runs the same check, plus a clean install of every plugin)
 3. Start a session that loads your working copy: `claude --plugin-dir plugins/<name>` (no reinstall needed; plugin changes don't hot-reload, so restart this session after further edits)
 4. Invoke the agent / command with a realistic embedded scenario
 5. Confirm the response is more substantive than the templated baseline
