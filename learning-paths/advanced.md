@@ -1,5 +1,7 @@
 # Advanced — ship firmware that survives the field
 
+English | [简体中文](advanced.zh-CN.md)
+
 Your firmware works on the bench. You can flash it, debug it, demo it. None of that survives contact with real users in real environments unless you design for survival from Day 1. This path covers the patterns that separate firmware that ships from firmware that returns to engineering with field complaints.
 
 ## What you'll learn
